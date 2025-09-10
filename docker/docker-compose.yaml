@@ -6,6 +6,8 @@ services:
             dockerfile: Dockerfile
         ports:
           - 8080:8080
+        volumes:
+            - ../h2data:/data
     ui:
         build:
             context: "../ui"
