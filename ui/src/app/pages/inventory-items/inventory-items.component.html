@@ -1,0 +1,84 @@
+<div class="card">
+    <div class="font-semibold text-xl mb-4">Ведомости ТМЦ</div>
+    <p-table
+        [value]="data"
+        [lazy]="true"
+        [paginator]="true"
+        [(rows)]="pageSize"
+        [(first)]="first"
+        [totalRecords]="totalRows"
+        [rowsPerPageOptions]="[10,20,50]"
+        (onLazyLoad)="loadData($event)">
+        <ng-template #caption>
+            <div class="flex gap-4 items-center">
+                <span class="grow">
+                    <input
+                        pInputText
+                        [(ngModel)]="query"
+                        placeholder="Поиск"
+                        (ngModelChange)="loadData({})"
+                        fluid/>
+                </span>
+                <span class="grow">
+                    <p-autocomplete
+                        [forceSelection]="true"
+                        [(ngModel)]="contractor"
+                        [suggestions]="contractors"
+                        (completeMethod)="completeContractors($event)"
+                        (onSelect)="loadData({})"
+                        (onClear)="clearSelection()"
+                        placeholder="Выбирите контрагента"
+                        optionLabel="title"
+                        showClear="true"
+                        fluid>
+                            <ng-template #item let-item>
+                                {{ item.title }}
+                            </ng-template>
+                    </p-autocomplete>
+                </span>
+                <span>
+                    <p-button
+                        icon="pi pi-plus"
+                        label="Добавить"
+                        (onClick)="edit()">
+                    </p-button>
+                </span>
+            </div>
+        </ng-template>
+
+        <ng-template #header>
+            <tr>
+                <th>#</th>
+                <th>Дата</th>
+                <th>Номер</th>
+                <th>Контрагент</th>
+                <th>Договор</th>
+                <th>Склад</th>
+                <th>Действия</th>
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-item>
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.inventoryDate | date: 'dd.MM.yyyy' }}</td>
+                <td>{{ item.inventoryNumber }}</td>
+                <td>{{ item.contractor.title }}</td>
+                <td>{{ item.contract.title }}</td>
+                <td>{{ item.storage.title }}</td>
+                <td class="flex gap-2">
+                    <p-button
+                        icon="pi pi-pencil"
+                        (onClick)="edit(item.id)"
+                    ></p-button>
+                    <p-button
+                        icon="pi pi-trash"
+                        class="p-button-danger"
+                        (onClick)="delete(item.id)"
+                    ></p-button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+

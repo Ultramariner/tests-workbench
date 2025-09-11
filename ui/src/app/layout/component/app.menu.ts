@@ -112,6 +112,11 @@ export class AppMenu {
                         label: 'Договора',
                         icon: 'pi pi-fw pi-credit-card',
                         routerLink: ['/pages/contracts']
+                    },
+                    {
+                        label: 'Ведомости ТМЦ',
+                        icon: 'pi pi-fw pi-credit-card',
+                        routerLink: ['/pages/inventory-items']
                     }
                 ]
             },
