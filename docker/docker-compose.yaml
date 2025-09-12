@@ -6,6 +6,13 @@ services:
             dockerfile: Dockerfile
         ports:
           - 8080:8080
+          - 8787:8787
+        environment:
+            - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8787
+#            - SPRING_PROFILES_ACTIVE=dev
+            - LOGGING_LEVEL_ROOT=DEBUG
+            - LOGGING_LEVEL_ORG_HIBERNATE=DEBUG
+            - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK=DEBUG
         volumes:
             - ../h2data:/data
     ui:

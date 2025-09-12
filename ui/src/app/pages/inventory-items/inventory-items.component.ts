@@ -13,7 +13,7 @@ import { ContractorService } from '../service/contractor.service';
 import { StyleClass } from "primeng/styleclass";
 
 @Component({
-    selector: 'app-contracts',
+    selector: 'app-inventory-items',
     templateUrl: './inventory-items.component.html',
     styleUrls: ['./inventory-items.component.css'],
     providers: [DialogService],
