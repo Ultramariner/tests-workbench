@@ -45,7 +45,7 @@ public class ContractController {
      * @return
      */
     @GetMapping("/simple")
-    public List<SelectListItemDto> findSimple(@RequestParam Long contractorId,
+    public List<SelectListItemDto> findSimple(@RequestParam(required = false) Long contractorId,
             @RequestParam(defaultValue = "") String query) {
         return service.findSimple(contractorId, query);
     }

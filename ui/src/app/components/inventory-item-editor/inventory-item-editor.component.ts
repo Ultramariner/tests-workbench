@@ -25,6 +25,7 @@ export class InventoryItemEditorComponent implements OnInit {
     contractors!: SelectListItemDto[];
     contracts!: SelectListItemDto[];
     warehouses!: SelectListItemDto[];
+//todo отдавать только id через hiddenInput?
 
     constructor(
         private config: DynamicDialogConfig,
@@ -36,10 +37,10 @@ export class InventoryItemEditorComponent implements OnInit {
         private fb: FormBuilder
     ) {
         this.formGroup = fb.group({
-            inventoryDate: [undefined, Validators.required],
+            documentDate: [undefined, Validators.required],
             documentNumber: [undefined, Validators.required],
             contractor: [undefined, Validators.required],
-            contractNumber: [undefined, Validators.required],
+            contract: [undefined, Validators.required],
             warehouse: [undefined, Validators.required],
             //todo заменить description
             description: [undefined]

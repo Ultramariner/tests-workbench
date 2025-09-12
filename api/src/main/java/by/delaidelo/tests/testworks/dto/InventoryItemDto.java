@@ -1,6 +1,5 @@
 package by.delaidelo.tests.testworks.dto;
 
-import by.delaidelo.tests.testworks.domain.Item;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,12 +17,12 @@ public class InventoryItemDto {
     private String documentNumber;
     @NotNull
     @Valid
-    private SelectListItemDto contractor;
+    private SelectListItemDto contractor;;
     @NotNull
     @Valid
     private SelectListItemDto contract;
     @NotNull
     @Valid
-    private SelectListItemDto warehouse;
+    private SelectListItemDto warehouse;;
     private List<ItemDto> items;
 }

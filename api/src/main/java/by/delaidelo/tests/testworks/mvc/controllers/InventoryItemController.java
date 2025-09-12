@@ -29,12 +29,6 @@ public class InventoryItemController {
         return service.find(pageable);
     }
 
-    /**
-     * Return no more than 20 records
-     *
-     * @param query
-     * @return
-     */
     @GetMapping("/simple")
     public List<SelectListItemDto> findSimple(@RequestParam Long contractorId,
                                               @RequestParam(defaultValue = "") String query) {

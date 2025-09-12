@@ -30,7 +30,7 @@
                     <div class="flex-auto">
                         <p-autocomplete
                             [forceSelection]="true"
-                            formControlName="contractNumber"
+                            formControlName="contract"
                             [suggestions]="contracts"
                             (completeMethod)="completeContracts($event)"
                             (onClear)="clearSelection()"
@@ -77,11 +77,11 @@
                     <div class="flex-auto">
                         <p-floatLabel>
                             <p-datePicker
-                                id="inventoryDate"
-                                formControlName="inventoryDate"
+                                id="documentDate"
+                                formControlName="documentDate"
                                 fluid
                             ></p-datePicker>
-                            <label for="inventoryDate">Дата ведомости</label>
+                            <label for="documentDate">Дата ведомости</label>
                         </p-floatLabel>
                     </div>
                 </div>
