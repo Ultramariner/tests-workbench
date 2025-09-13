@@ -1,7 +1,10 @@
 package by.delaidelo.tests.testworks.services.warehouse;
 
+import java.util.List;
 import java.util.Optional;
 
+import by.delaidelo.tests.testworks.dto.SelectListItemDto;
+import by.delaidelo.tests.testworks.mappers.WarehouseItemTypeEntityMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,10 +20,12 @@ import jakarta.validation.constraints.NotNull;
 public class WarehouseItemTypeService {
     private final WarehouseItemTypeRepository repository;
     private final WarehouseItemTypeMapper mapper;
+    private final WarehouseItemTypeEntityMapper entityMapper;
 
-    public WarehouseItemTypeService(WarehouseItemTypeRepository repository, WarehouseItemTypeMapper mapper) {
+    public WarehouseItemTypeService(WarehouseItemTypeRepository repository, WarehouseItemTypeMapper mapper, WarehouseItemTypeEntityMapper entityMapper) {
         this.repository = repository;
         this.mapper = mapper;
+        this.entityMapper = entityMapper;
     }
 
     @Transactional(readOnly = true)
@@ -34,6 +39,13 @@ public class WarehouseItemTypeService {
     public Page<WarehouseItemTypeDto> find(String query, Pageable pageable) {
         return repository.findByTitleContainsIgnoreCase(Optional.ofNullable(query).orElse(""), pageable)
                 .map(mapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SelectListItemDto> findSimple(Long contractorId, String query) {
+        return repository.findAllByTitleContainingIgnoreCase(query, Pageable.ofSize(20))
+                .map(entityMapper::fromWarehouseItemType)
+                .toList();
     }
 
     @Transactional

@@ -48,7 +48,7 @@ export class InventoryItemsComponent {
         });
     }
 
-    edit(contractId?: number) {
+    edit(inventoryItemId?: number) {
         this.dialogService
             .open(InventoryItemEditorComponent, {
                 width: '50vw',
@@ -58,14 +58,14 @@ export class InventoryItemsComponent {
                     '640px': '90vw'
                 },
                 data: {
-                    contractId
+                    inventoryItemId  // ✅ передаём именно тот ключ, который ждёт редактор
                 },
             })
-            .onClose.subscribe((res) => {
-                if (res) {
-                    this.loadData({});
-                }
-            });
+            .onClose.subscribe(updated => {
+            if (updated) {
+                this.loadData({});
+            }
+        });
     }
 
     delete(id: number) {

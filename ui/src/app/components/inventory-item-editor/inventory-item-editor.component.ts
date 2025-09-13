@@ -1,8 +1,8 @@
 import { ContractService } from '@/pages/service/contract.service';
 import { ContractorService } from '@/pages/service/contractor.service';
 import { WarehouseService } from '@/pages/service/warehouse.service';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule, FormArray} from '@angular/forms';
 import { AutoCompleteCompleteEvent, AutoComplete } from 'primeng/autocomplete';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { SelectListItemDto } from 'src/interfaces/select-list-item-dto';
@@ -13,24 +13,35 @@ import { DatePicker } from "primeng/datepicker";
 import { EditorModule } from 'primeng/editor';
 import {InventoryItemService} from "@/pages/service/inventory-item.service";
 import {InventoryItem} from "../../../interfaces/inventory-item";
+import {WarehouseItemTypeService} from "@/pages/service/warehouse-item-type.service";
+import {Item} from "../../../interfaces/inventory-item-table";
+import { CommonModule, DecimalPipe } from '@angular/common';
+import readXlsxFile from 'read-excel-file';
+
 @Component({
     selector: 'app-inventory-item-editor',
     templateUrl: './inventory-item-editor.component.html',
     styleUrls: ['./inventory-item-editor.component.css'],
-    imports: [FloatLabel, InputText, Button, FormsModule, ReactiveFormsModule, AutoComplete, DatePicker, EditorModule]
+    imports: [FloatLabel, InputText, Button, FormsModule, ReactiveFormsModule, AutoComplete, DatePicker, EditorModule, CommonModule, DecimalPipe]
 })
 export class InventoryItemEditorComponent implements OnInit {
+    @ViewChild('fileInput', { static: true })
+    fileInput!: ElementRef<HTMLInputElement>;
     inventoryItemId!: number;
     formGroup: FormGroup;
     contractors!: SelectListItemDto[];
     contracts!: SelectListItemDto[];
     warehouses!: SelectListItemDto[];
+    warehouseItemTypes: SelectListItemDto[] = [];
+    private originalItems: Item[] = [];
+    private editingRows = new Set<number>();
 //todo отдавать только id через hiddenInput?
 
     constructor(
         private config: DynamicDialogConfig,
         private ref: DynamicDialogRef,
         private service: InventoryItemService,
+        private warehouseItemTypeService: WarehouseItemTypeService,
         private contractorService: ContractorService,
         private contractService: ContractService,
         private warehouseService: WarehouseService,
@@ -42,30 +53,126 @@ export class InventoryItemEditorComponent implements OnInit {
             contractor: [undefined, Validators.required],
             contract: [undefined, Validators.required],
             warehouse: [undefined, Validators.required],
-            //todo заменить description
-            description: [undefined]
+            items: this.fb.array([])
         });
     }
 
     ngOnInit() {
-        this.inventoryItemId = this.config.data.inventoryItemId;
-        if(this.inventoryItemId) {
-            this.service.findById(this.inventoryItemId).subscribe(c=>{
-                this.formGroup.patchValue(c);
+        const id = this.config.data.inventoryItemId;
+        if (id) {
+            this.inventoryItemId = id;
+            this.service.findById(id).subscribe(dto => {
+                dto.documentDate = new Date(dto.documentDate);
+                this.formGroup.patchValue({
+                    documentDate: dto.documentDate,
+                    documentNumber: dto.documentNumber,
+                    contractor: dto.contractor,
+                    contract: dto.contract,
+                    warehouse: dto.warehouse
+                });
+                this.setItems(dto.items || []);
             });
         }
     }
 
-    save() {
-        const c = this.formGroup.value as InventoryItem;
-        if (this.inventoryItemId) {
-            this.service.update(this.inventoryItemId, c).subscribe(()=>{
-                this.ref.close(true);
+    get items(): FormArray {
+        return this.formGroup.get('items') as FormArray;
+    }
+
+    private setItems(list: Item[]) {
+        const groups = list.map(it =>
+            this.fb.group({
+                itemType: [it.itemType, Validators.required],
+                amount: [it.amount, [Validators.required, Validators.min(1)]],
+                pricePerPiece: [it.pricePerPiece, [Validators.required, Validators.min(0)]]
+            })
+        );
+        this.formGroup.setControl('items', this.fb.array(groups));
+    }
+
+    addItem() {
+        this.items.push(
+            this.fb.group({
+                itemType: [null, Validators.required],
+                amount: [0, [Validators.required, Validators.min(1)]],
+                pricePerPiece: [0, [Validators.required, Validators.min(0)]]
+            })
+        );
+    }
+
+    removeItem(index: number) {
+        this.items.removeAt(index);
+    }
+
+    isEditing(index: number): boolean {
+        return this.editingRows.has(index);
+    }
+
+    confirmRow(index: number) {
+        this.editingRows.delete(index);
+    }
+
+    cancelRow(index: number) {
+        const orig = this.originalItems[index];
+        if (orig) {
+            this.items.at(index).patchValue({
+                itemType: orig.itemType,
+                amount: orig.amount,
+                pricePerPiece: orig.pricePerPiece
             });
         } else {
-            this.service.create(c).subscribe(()=>{
-                this.ref.close(true);
+            this.removeItem(index);
+        }
+    }
+
+    onFileSelected(evt: Event) {
+        const input = evt.target as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) {
+            return;
+        }
+
+        readXlsxFile(file).then((rows: unknown[][]) => {
+            const dataRows = rows.slice(1);
+
+            const items: Item[] = dataRows.map(row => {
+                const [title, units, amount, pricePerPiece] = row;
+                return {
+                    itemType: {
+                        id: undefined,
+                        title: String(title || ''),
+                        value: title
+                    },
+                    amount: Number(amount) || 0,
+                    pricePerPiece: Number(pricePerPiece) || 0,
+                    overallPrice: 0
+                };
             });
+
+            this.setItems(items);
+        }).catch(err => {
+            console.error('Ошибка при чтении Excel:', err);
+        });
+
+        input.value = '';
+    }
+
+    completeWarehouseItemTypes(event: AutoCompleteCompleteEvent) {
+        this.warehouseItemTypeService
+            .findSimple(event.query)
+            .subscribe(res => {
+                this.warehouseItemTypes = res;
+            });
+    }
+
+    save() {
+        const payload = this.formGroup.getRawValue() as InventoryItem;
+        if (this.inventoryItemId) {
+            this.service.update(this.inventoryItemId, payload)
+                .subscribe(() => this.ref.close(true));
+        } else {
+            this.service.create(payload)
+                .subscribe(() => this.ref.close(true));
         }
     }
 

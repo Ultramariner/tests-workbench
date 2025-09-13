@@ -31,7 +31,8 @@ public class InventoryItem extends AbstractEntity {
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 
-    @OneToMany
-    @JoinColumn(name = "inventory_item_id")
+    @OneToMany(mappedBy = "inventoryItem",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     private List<Item> items;
 }

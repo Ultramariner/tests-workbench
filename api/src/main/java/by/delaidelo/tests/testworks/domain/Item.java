@@ -12,6 +12,10 @@ import java.math.BigDecimal;
 @Setter
 public class Item extends AbstractEntity {
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "inventory_item_id", nullable = false)
+    private InventoryItem inventoryItem;
+
     @ManyToOne
     @JoinColumn(name = "item_type_id")
     private WarehouseItemType itemType;

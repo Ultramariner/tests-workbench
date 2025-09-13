@@ -1,7 +1,7 @@
 import {SelectListItemDto} from "./select-list-item-dto";
 
 export interface Item {
-    inventoryItem: SelectListItemDto;
+    itemType: SelectListItemDto;
     amount: number;
     pricePerPiece: number;
     overallPrice: number;

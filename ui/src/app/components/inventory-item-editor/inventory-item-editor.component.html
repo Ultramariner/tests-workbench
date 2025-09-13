@@ -20,6 +20,7 @@
                             placeholder="Выбирите контрагента"
                             optionLabel="title"
                             showClear="true"
+                            appendTo="body"
                             fluid>
                             <ng-template let-item #item>
                                 {{ item.title }}
@@ -37,6 +38,7 @@
                             placeholder="Номер договора"
                             optionLabel="title"
                             showClear="true"
+                            appendTo="body"
                             fluid>
                             <ng-template let-item #item>
                                 {{ item.title }}
@@ -54,6 +56,7 @@
                             placeholder="Склад"
                             optionLabel="title"
                             showClear="true"
+                            appendTo="body"
                             fluid>
                             <ng-template let-item #item>
                                 {{ item.title }}
@@ -79,18 +82,116 @@
                             <p-datePicker
                                 id="documentDate"
                                 formControlName="documentDate"
-                                fluid
-                            ></p-datePicker>
+                                appendTo="body"
+                                fluid>
+                            </p-datePicker>
                             <label for="documentDate">Дата ведомости</label>
                         </p-floatLabel>
                     </div>
                 </div>
 
                 <div class="flex-auto">
-                    <p-editor
-                        formControlName="description"
-                        [style]="{ height: '200px' }"
-                    ></p-editor>
+                    <p-button
+                        type="button"
+                        label="Добавить позицию"
+                        icon="pi pi-plus"
+                        (onClick)="addItem()"
+                        class="mb-4">
+                    </p-button>
+                    <p-button
+                        type="button"
+                        label="Импорт из Excel"
+                        icon="pi pi-upload"
+                        (onClick)="fileInput.click()">
+                    </p-button>
+                    <input
+                        #fileInput
+                        type="file"
+                        accept=".xlsx, .xls"
+                        hidden
+                        (change)="onFileSelected($event)"
+                    />
+
+                    <div formArrayName="items">
+                        <table class="p-datatable p-datatable-sm w-full">
+                            <thead class="p-datatable-thead">
+                                <tr>
+                                    <th>Номенклатура</th>
+                                    <th>Кол-во</th>
+                                    <th>Цена за ед.</th>
+                                    <th>Сумма</th>
+                                    <th class="w-1/12">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody class="p-datatable-tbody">
+                                <tr
+                                    *ngFor="let itemCtrl of items.controls; let i = index"
+                                    [formGroupName]="i">
+                                    <td class="w-1/3">
+                                        <p-autocomplete
+                                            [forceSelection]="true"
+                                            formControlName="itemType"
+                                            [suggestions]="warehouseItemTypes"
+                                            (completeMethod)="completeWarehouseItemTypes($event)"
+                                            optionLabel="title"
+                                            showClear="true"
+                                            appendTo="body"
+                                            fluid>
+                                            <ng-template let-type #item>
+                                                {{ type.title }} ({{ type.units }})
+                                            </ng-template>
+                                        </p-autocomplete>
+                                    </td>
+                                    <td class="w-1/6">
+                                        <input
+                                            pInputText
+                                            type="number"
+                                            formControlName="amount"
+                                            min="0"
+                                            class="w-full"/>
+                                    </td>
+                                    <td class="w-1/6">
+                                        <input
+                                            pInputText
+                                            type="number"
+                                            formControlName="pricePerPiece"
+                                            min="0"
+                                            class="w-full"/>
+                                    </td>
+                                    <td class="w-1/6 text-right">
+                                        {{ (itemCtrl.get('amount')!.value || 0)
+                                        * (itemCtrl.get('pricePerPiece')!.value || 0)
+                                            | number : '1.2-2' }}
+                                    </td>
+                                    <td class="w-1/12">
+                                        <p-button
+                                            pButton
+                                            type="button"
+                                            icon="pi pi-trash"
+                                            class="p-button-text p-button-danger"
+                                            (click)="removeItem(i)">
+                                        </p-button>
+                                        <p-button
+                                            pButton
+                                            type="button"
+                                            icon="pi pi-check"
+                                            class="p-button-text p-button-success"
+                                            [disabled]="!isEditing(i)"
+                                            (click)="confirmRow(i)">
+                                        </p-button>
+                                        <p-button
+                                            pButton
+                                            type="button"
+                                            icon="pi pi-times"
+                                            class="p-button-text p-button-warning"
+                                            [disabled]="!isEditing(i)"
+                                            (click)="cancelRow(i)">
+                                        </p-button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -100,14 +201,14 @@
                 type="submit"
                 label="Сохранить"
                 [disabled]="formGroup.invalid"
-                severity="success"
-            ></p-button>
+                severity="success">
+            </p-button>
             <p-button
                 type="button"
                 label="Отмена"
                 (onClick)="cancel()"
-                severity="danger"
-            ></p-button>
+                severity="danger">
+            </p-button>
         </div>
     </div>
 </form>

@@ -1,5 +1,6 @@
 package by.delaidelo.tests.testworks.mvc.controllers;
 
+import by.delaidelo.tests.testworks.dto.SelectListItemDto;
 import by.delaidelo.tests.testworks.dto.WarehouseItemTypeDto;
 import by.delaidelo.tests.testworks.services.warehouse.WarehouseItemTypeService;
 import jakarta.validation.Valid;
@@ -7,6 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/item-types")
@@ -21,6 +24,12 @@ public class WarehouseItemTypeController {
     @GetMapping
     public Page<WarehouseItemTypeDto> find(@RequestParam(defaultValue = "", value = "query") String query, Pageable pageable) {
         return service.find(query, pageable);
+    }
+
+    @GetMapping("/simple")
+    public List<SelectListItemDto> findSimple(@RequestParam(required = false) Long contractorId,
+                                              @RequestParam(defaultValue = "") String query) {
+        return service.findSimple(contractorId, query);
     }
 
     @GetMapping("/{id:\\d+}")
