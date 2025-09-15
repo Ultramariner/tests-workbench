@@ -1,5 +1,6 @@
 package by.delaidelo.tests.testworks.domain;
 
+import by.delaidelo.tests.testworks.enums.ItemStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,4 +29,8 @@ public class Item extends AbstractEntity {
 
     @Column
     private BigDecimal priceTotal;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private ItemStatus status;
 }

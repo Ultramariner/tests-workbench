@@ -1,5 +1,7 @@
 package by.delaidelo.tests.testworks.domain;
 
+import by.delaidelo.tests.testworks.enums.InventoryItemStatus;
+import by.delaidelo.tests.testworks.enums.InventoryTransactionType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,4 +37,12 @@ public class InventoryItem extends AbstractEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true)
     private List<Item> items;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private InventoryTransactionType type;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private InventoryItemStatus status;
 }

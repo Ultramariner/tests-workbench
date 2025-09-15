@@ -1,5 +1,7 @@
 package by.delaidelo.tests.testworks.dto;
 
+import by.delaidelo.tests.testworks.enums.InventoryItemStatus;
+import by.delaidelo.tests.testworks.enums.InventoryTransactionType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -25,4 +27,6 @@ public class InventoryItemDto {
     @Valid
     private SelectListItemDto warehouse;;
     private List<ItemDto> items;
+    private InventoryTransactionType type;
+    private InventoryItemStatus status;
 }

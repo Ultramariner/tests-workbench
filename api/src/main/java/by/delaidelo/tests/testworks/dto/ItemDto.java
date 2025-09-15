@@ -1,6 +1,7 @@
 package by.delaidelo.tests.testworks.dto;
 
 import by.delaidelo.tests.testworks.domain.WarehouseItemType;
+import by.delaidelo.tests.testworks.enums.ItemStatus;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -13,4 +14,5 @@ public class ItemDto {
     private Long amount;
     private BigDecimal pricePerPiece;
     private BigDecimal priceTotal;
+    private ItemStatus status;
 }

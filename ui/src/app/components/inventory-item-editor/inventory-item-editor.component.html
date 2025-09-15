@@ -89,7 +89,25 @@
                         </p-floatLabel>
                     </div>
                 </div>
-
+                <div *ngIf="!inventoryItemId">
+                    <label>Тип ведомости</label>
+                    <select
+                        id="type"
+                        formControlName="type"
+                        class="p-inputtext w-full">
+                        <option [ngValue]="undefined" disabled>— Выберите тип —</option>
+                        <option
+                            *ngFor="let opt of transactionTypeOptions"
+                            [ngValue]="opt.value">
+                            {{ opt.label }}
+                        </option>
+                    </select>
+                    <small
+                        *ngIf="typeControl.invalid && (typeControl.dirty || typeControl.markAsTouched())"
+                        class="p-error">
+                        Выберите тип ведомости
+                    </small>
+                </div>
                 <div class="flex-auto">
                     <p-button
                         type="button"
@@ -120,6 +138,7 @@
                                     <th>Кол-во</th>
                                     <th>Цена за ед.</th>
                                     <th>Сумма</th>
+                                    <th>Статус</th>
                                     <th class="w-1/12">Действия</th>
                                 </tr>
                             </thead>
@@ -133,6 +152,7 @@
                                             formControlName="itemType"
                                             [suggestions]="warehouseItemTypes"
                                             (completeMethod)="completeWarehouseItemTypes($event)"
+                                            placeholder="Товар"
                                             optionLabel="title"
                                             showClear="true"
                                             appendTo="body"
@@ -163,6 +183,9 @@
                                         * (itemCtrl.get('pricePerPiece')!.value || 0)
                                             | number : '1.2-2' }}
                                     </td>
+                                    <td>
+                                        {{ itemCtrl.get('status')!.value }}
+                                    </td>
                                     <td class="w-1/12">
                                         <p-button
                                             pButton
@@ -176,7 +199,7 @@
                                             type="button"
                                             icon="pi pi-check"
                                             class="p-button-text p-button-success"
-                                            [disabled]="!isEditing(i)"
+                                            [disabled]="!inventoryItemId"
                                             (click)="confirmRow(i)">
                                         </p-button>
                                         <p-button
@@ -184,7 +207,7 @@
                                             type="button"
                                             icon="pi pi-times"
                                             class="p-button-text p-button-warning"
-                                            [disabled]="!isEditing(i)"
+                                            [disabled]="!inventoryItemId"
                                             (click)="cancelRow(i)">
                                         </p-button>
                                     </td>

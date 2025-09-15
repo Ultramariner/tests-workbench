@@ -1,6 +1,7 @@
 import { BaseDto }              from './base-dto';
 import { SelectListItemDto }    from './select-list-item-dto';
 import { Item }             from './inventory-item-table';
+import {InventoryItemStatus, InventoryTransactionType} from "@/models/enums";
 
 export interface InventoryItem extends BaseDto {
     documentDate: Date;
@@ -9,4 +10,6 @@ export interface InventoryItem extends BaseDto {
     contract: SelectListItemDto;
     warehouse: SelectListItemDto;
     items: Item[];
+    type: InventoryTransactionType;
+    status: InventoryItemStatus;
 }

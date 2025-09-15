@@ -1,8 +1,11 @@
 package by.delaidelo.tests.testworks.services;
 
 import by.delaidelo.tests.testworks.dao.InventoryItemRepository;
+import by.delaidelo.tests.testworks.domain.InventoryItem;
 import by.delaidelo.tests.testworks.dto.InventoryItemDto;
 import by.delaidelo.tests.testworks.dto.SelectListItemDto;
+import by.delaidelo.tests.testworks.enums.InventoryItemStatus;
+import by.delaidelo.tests.testworks.enums.ItemStatus;
 import by.delaidelo.tests.testworks.mappers.InventoryItemEntityMapper;
 import by.delaidelo.tests.testworks.mappers.InventoryItemMapper;
 import jakarta.validation.constraints.NotNull;
@@ -39,18 +42,36 @@ public class InventoryItemService {
                 .toList();
     }
 
-    @Transactional
-    public Long create(@NotNull InventoryItemDto dto) {
-        final var inventoryItem = inventoryItemMapper.fromDto(dto);
-        inventoryItemRepository.save(inventoryItem);
-        return inventoryItem.getId();
+    private void recalcStatus(InventoryItem inv) {
+        boolean allNew = inv.getItems().stream()
+                .allMatch(i -> i.getStatus() == ItemStatus.NEW);
+        boolean anyNew = inv.getItems().stream()
+                .anyMatch(i -> i.getStatus() == ItemStatus.NEW);
+
+        if (allNew) {
+            inv.setStatus(InventoryItemStatus.NEW);
+        } else if (anyNew) {
+            inv.setStatus(InventoryItemStatus.PROCESSING);
+        } else {
+            inv.setStatus(InventoryItemStatus.COMPLETED);
+        }
     }
 
     @Transactional
-    public void update(@NotNull Long inventoryItemId, @NotNull InventoryItemDto dto) {
-        final var inventoryItem = inventoryItemRepository.findById(inventoryItemId).orElseThrow();
-        inventoryItemMapper.update(inventoryItem, dto);
-        inventoryItemRepository.save(inventoryItem);
+    public Long create(InventoryItemDto dto) {
+        InventoryItem inv = inventoryItemMapper.fromDto(dto);
+        inv.setType(dto.getType());
+        inv.setStatus(InventoryItemStatus.NEW);
+        inventoryItemRepository.save(inv);
+        return inv.getId();
+    }
+
+    @Transactional
+    public void update(Long id, InventoryItemDto dto) {
+        InventoryItem inv = inventoryItemRepository.findById(id).orElseThrow();
+        inventoryItemMapper.update(inv, dto);
+        recalcStatus(inv);
+        inventoryItemRepository.save(inv);
     }
 
     @Transactional
