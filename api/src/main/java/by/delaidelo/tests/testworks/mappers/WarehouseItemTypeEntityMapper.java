@@ -7,34 +7,30 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
-import java.util.Optional;
 
 @Component
 public class WarehouseItemTypeEntityMapper {
 
-    private final WarehouseItemTypeRepository warehouseItemTypeRepository;
+    private final WarehouseItemTypeRepository repo;
 
-    public WarehouseItemTypeEntityMapper(WarehouseItemTypeRepository warehouseItemTypeRepository) {
-        this.warehouseItemTypeRepository = warehouseItemTypeRepository;
+    public WarehouseItemTypeEntityMapper(WarehouseItemTypeRepository repo) {
+        this.repo = repo;
     }
 
-    public SelectListItemDto fromWarehouseItemType(WarehouseItemType warehouseItemType) {
-        if (Objects.isNull(warehouseItemType))
-            return null;
-        return new SelectListItemDto(warehouseItemType.getId(), warehouseItemType.getTitle());
-    }
-
-    public WarehouseItemType toWarehouseItemType(SelectListItemDto dto) {
-        if (dto == null || dto.id() <= 0) {
+    public WarehouseItemType toEntity(SelectListItemDto dto) {
+        if (dto == null) {
             return null;
         }
-        return warehouseItemTypeRepository
-                .findById(dto.id())
+        return repo.findById(dto.id())
                 .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "WarehouseItemType not found: " + dto.id()
-                        )
+                        new EntityNotFoundException("Тип товара не найден: " + dto.id())
                 );
+    }
 
+    public SelectListItemDto toDto(WarehouseItemType entity) {
+        if (entity == null) {
+            return null;
+        }
+        return new SelectListItemDto(entity.getId(), entity.getTitle());
     }
 }

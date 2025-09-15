@@ -17,6 +17,8 @@ import {WarehouseItemTypeService} from "@/pages/service/warehouse-item-type.serv
 import {Item} from "../../../interfaces/inventory-item-table";
 import { CommonModule, DecimalPipe } from '@angular/common';
 import readXlsxFile from 'read-excel-file';
+import { forkJoin, Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
     selector: 'app-inventory-item-editor',
@@ -134,26 +136,45 @@ export class InventoryItemEditorComponent implements OnInit {
 
         readXlsxFile(file).then((rows: unknown[][]) => {
             const dataRows = rows.slice(1);
-
-            const items: Item[] = dataRows.map(row => {
+            const rawItems = dataRows.map(row => {
                 const [title, units, amount, pricePerPiece] = row;
                 return {
-                    itemType: {
-                        id: undefined,
-                        title: String(title || ''),
-                        value: title
-                    },
-                    amount: Number(amount) || 0,
-                    pricePerPiece: Number(pricePerPiece) || 0,
-                    overallPrice: 0
+                    title:    String(title || '').trim(),
+                    units:    String(units || '').trim(),
+                    amount:   Number(amount) || 0,
+                    pricePerPiece: Number(pricePerPiece) || 0
                 };
             });
+            const enriched$: Observable<Item>[] = rawItems.map(raw => {
+                return this.warehouseItemTypeService
+                    .findSimple(raw.title)
+                    .pipe(
+                        map(suggestions => {
+                            const match = suggestions.find(s => s.title === raw.title);
+                            if (!match) {
+                                throw new Error(`Тип товара не найден: ${raw.title}`);
+                            }
+                            return {
+                                itemType:    match,
+                                amount:      raw.amount,
+                                pricePerPiece: raw.pricePerPiece,
+                                overallPrice: raw.amount * raw.pricePerPiece
+                            } as Item;
+                        })
+                    );
+            });
 
-            this.setItems(items);
+            forkJoin(enriched$).subscribe({
+                next: (items: Item[]) => {
+                    this.setItems(items);
+                },
+                error: err => {
+                    console.error('Ошибка при обогащении типов товаров:', err);
+                }
+            });
         }).catch(err => {
             console.error('Ошибка при чтении Excel:', err);
         });
-
         input.value = '';
     }
 

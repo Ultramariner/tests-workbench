@@ -2,11 +2,37 @@ package by.delaidelo.tests.testworks.mappers;
 
 import by.delaidelo.tests.testworks.domain.InventoryItem;
 import by.delaidelo.tests.testworks.dto.InventoryItemDto;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
-@Mapper(uses = {
-        ContractorEntityMapper.class,
-        ContractEntityMapper.class,
-        WarehouseEntityMapper.class})
-public interface InventoryItemMapper extends MappableEntity<InventoryItem, InventoryItemDto> {
+@Mapper(componentModel = "spring",
+        uses = {
+                ContractorEntityMapper.class,
+                ContractEntityMapper.class,
+                WarehouseEntityMapper.class,
+                ItemMapper.class
+        })
+public interface InventoryItemMapper
+        extends MappableEntity<InventoryItem, InventoryItemDto> {
+
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "items", source = "items")
+    InventoryItem fromDto(InventoryItemDto dto);
+
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "items", source = "items")
+    void update(@MappingTarget InventoryItem entity, InventoryItemDto dto);
+
+    @AfterMapping
+    default void linkItems(@MappingTarget InventoryItem parent) {
+        if (parent.getItems() != null) {
+            parent.getItems().forEach(item ->
+                    item.setInventoryItem(parent)
+            );
+        }
+    }
 }

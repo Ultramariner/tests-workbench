@@ -1,14 +1,15 @@
 package by.delaidelo.tests.testworks.dto;
 
 import by.delaidelo.tests.testworks.domain.WarehouseItemType;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
 
 @Data
 public class ItemDto {
-
-    private WarehouseItemType itemType;
+    @NotNull
+    private SelectListItemDto itemType;
     private Long amount;
     private BigDecimal pricePerPiece;
     private BigDecimal priceTotal;

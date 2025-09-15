@@ -3,9 +3,11 @@ package by.delaidelo.tests.testworks.services.warehouse;
 import java.util.List;
 import java.util.Optional;
 
+import by.delaidelo.tests.testworks.domain.WarehouseItemType;
 import by.delaidelo.tests.testworks.dto.SelectListItemDto;
 import by.delaidelo.tests.testworks.mappers.WarehouseItemTypeEntityMapper;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,9 +45,15 @@ public class WarehouseItemTypeService {
 
     @Transactional(readOnly = true)
     public List<SelectListItemDto> findSimple(Long contractorId, String query) {
-        return repository.findAllByTitleContainingIgnoreCase(query, Pageable.ofSize(20))
-                .map(entityMapper::fromWarehouseItemType)
-                .toList();
+        PageRequest pageReq = PageRequest.of(0, 20);
+        Page<WarehouseItemType> page = repository
+                .findAllByTitleContainingIgnoreCase(
+                        Optional.ofNullable(query).orElse(""),
+                        pageReq
+                );
+        return page
+                .map(entityMapper::toDto)
+                .getContent();
     }
 
     @Transactional
