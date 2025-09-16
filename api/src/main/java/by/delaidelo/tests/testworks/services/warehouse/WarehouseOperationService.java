@@ -2,6 +2,8 @@ package by.delaidelo.tests.testworks.services.warehouse;
 
 import java.util.List;
 
+import by.delaidelo.tests.testworks.enums.WarehouseOperationType;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import by.delaidelo.tests.testworks.dao.WarehouseOperationRepository;
@@ -24,20 +26,13 @@ public class WarehouseOperationService {
         operation.setState(WarehouseOperationState.PREPARED);
         operation.setCalculatedCosts(null);
         operation.setRemainingQuantity(null);
-        switch (operation.getType()) {
-            case INCOMING -> {
-                operation.setSource(null);
-                operation.setReference(null);
-            }
-            case OUTGOING -> {
-                operation.setReference(null);
-            }
-            case COSTS_ALLOCATION, COSTS_WRITE_OFF -> {
-                operation.setSource(null);
-            }
-            default -> {
-                // Do nothing
-            }
+        if (operation.getType() == WarehouseOperationType.INCOMING) {
+            operation.setSource(null);
+            operation.setReference(null);
+        } else if (operation.getType() == WarehouseOperationType.OUTGOING) {
+            operation.setReference(null);
+        } else {
+            operation.setSource(null);
         }
         opres.save(operation);
         return operation.getId();
@@ -67,13 +62,19 @@ public class WarehouseOperationService {
      */
     @Transactional
     public void rollback(@NotNull Long operationId) {
-        final var operation = opres.findById(operationId).orElseThrow();
-        final var processor = processors
-                .stream()
+        WarehouseOperation operation = opres.findById(operationId)
+                .orElseThrow(() -> new EntityNotFoundException("Operation not found: " + operationId));
+        if (operation.getState() != WarehouseOperationState.PREPARED) {
+            throw new IllegalStateException(
+                    "Cannot rollback operation in state " + operation.getState()
+            );
+        }
+        var processor = processors.stream()
                 .filter(p -> p.supportedType() == operation.getType())
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Unsupported operation type!"));
         processor.rollback(operation);
+        opres.delete(operation);
     }
 
 }

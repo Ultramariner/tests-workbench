@@ -10,7 +10,7 @@ import {
     ReactiveFormsModule,
     FormArray,
     FormControl
-} from '@angular/forms';
+    } from '@angular/forms';
 import { AutoCompleteCompleteEvent, AutoComplete } from 'primeng/autocomplete';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { SelectListItemDto } from 'src/interfaces/select-list-item-dto';
@@ -22,12 +22,13 @@ import { EditorModule } from 'primeng/editor';
 import {InventoryItemService} from "@/pages/service/inventory-item.service";
 import {InventoryItem} from "../../../interfaces/inventory-item";
 import {WarehouseItemTypeService} from "@/pages/service/warehouse-item-type.service";
-import {Item} from "../../../interfaces/inventory-item-table";
+import {Item} from "../../../interfaces/item";
 import { CommonModule, DecimalPipe } from '@angular/common';
 import readXlsxFile from 'read-excel-file';
 import { forkJoin, Observable} from 'rxjs';
 import { map } from 'rxjs/operators';
-import {InventoryTransactionType, ItemStatus} from "@/models/enums";
+import {InventoryTransactionType, ItemStatus, WarehouseOperationType} from "@/models/enums";
+import {WarehouseOperationDto} from "../../../interfaces/warehouse-operation-dto";
 
 @Component({
     selector: 'app-inventory-item-editor',
@@ -100,10 +101,12 @@ export class InventoryItemEditorComponent implements OnInit {
     private setItems(list: Item[]) {
         const groups = list.map(it =>
             this.fb.group({
+                id: [it.id ?? null],
                 itemType: [it.itemType, Validators.required],
                 amount: [it.amount, [Validators.required, Validators.min(1)]],
                 pricePerPiece: [it.pricePerPiece, [Validators.required, Validators.min(0)]],
-                status:        [it.status || ItemStatus.New]
+                status:        [it.status || ItemStatus.New],
+                operationId:    [it.operationId || null]
             })
         );
         this.formGroup.setControl('items', this.fb.array(groups));
@@ -112,10 +115,12 @@ export class InventoryItemEditorComponent implements OnInit {
     addItem() {
         this.items.push(
             this.fb.group({
+                id: [null],
                 itemType: [null, Validators.required],
                 amount: [0, [Validators.required, Validators.min(1)]],
                 pricePerPiece: [0, [Validators.required, Validators.min(0)]],
-                status:        [ItemStatus.New]
+                status:        [ItemStatus.New],
+                operationId:   [null]
             })
         );
     }
@@ -125,11 +130,57 @@ export class InventoryItemEditorComponent implements OnInit {
     }
 
     confirmRow(index: number) {
-        this.items.at(index).patchValue({ status: ItemStatus.Confirmed });
+        const row = this.items.at(index);
+        const itemType = row.get('itemType')!.value;
+        const warehouse = this.formGroup.get('warehouse')!.value;
+        const amount    = row.get('amount')!.value;
+        const price     = row.get('pricePerPiece')!.value;
+        const itemId    = row.get('id')!.value;
+        const dto: WarehouseOperationDto = {
+            warehouseId:    warehouse.id,
+            itemTypeId:     itemType.id,
+            type:           this.formGroup.get('type')!.value === InventoryTransactionType.Incoming
+                ? WarehouseOperationType.Incoming
+                : WarehouseOperationType.Outgoing,
+            ownerDocType:   'WAREHOUSE_INCOMING_DOCUMENT',
+            ownerDocId:     this.inventoryItemId,
+            ownerDocInfo:   '',
+            operationDate:  this.formGroup.get('documentDate')!.value.toISOString(),
+            quantity:       amount,
+            price:          price,
+            totalSum:       amount * price,
+            itemId:         itemId
+        };
+
+        this.warehouseService.createOperation(dto)
+            .subscribe({
+                next: opId => {
+                    row.patchValue({
+                        status:      ItemStatus.Confirmed,
+                        operationId: opId
+                    });
+                },
+                error: err => console.error('Не удалось создать операцию:', err)
+            });
     }
 
     cancelRow(index: number) {
-        this.items.at(index).patchValue({ status: ItemStatus.Cancelled });
+        const row = this.items.at(index);
+        const opId = row.get('operationId')!.value;
+        if (opId) {
+            this.warehouseService.rollbackOperation(opId)
+                .subscribe({
+                    next: () => {
+                        row.patchValue({
+                            status:      ItemStatus.Cancelled,
+                            operationId: null
+                        });
+                    },
+                    error: err => console.error('Не удалось отменить операцию:', err)
+                });
+        } else {
+            row.patchValue({ status: ItemStatus.Cancelled });
+        }
     }
 
     onFileSelected(evt: Event) {
@@ -233,4 +284,6 @@ export class InventoryItemEditorComponent implements OnInit {
         this.formGroup.controls["contractNumber"].setValue(undefined);
         this.formGroup.controls["warehouse"].setValue(undefined);
     }
+
+    protected readonly ItemStatus = ItemStatus;
 }

@@ -6,6 +6,7 @@ import { Warehouse } from 'src/interfaces/warehouse';
 import { Observable } from 'rxjs';
 import { PageModel } from 'src/interfaces/page-model';
 import {SelectListItemDto} from "../../../interfaces/select-list-item-dto";
+import {WarehouseOperationDto} from "../../../interfaces/warehouse-operation-dto";
 @Injectable({
     providedIn: 'root'
 })
@@ -51,5 +52,13 @@ export class WarehouseService extends AbstractCrudService<Warehouse> {
 
     switchWarehouse(warehouseId: number) {
         return this.http.post(`${this._subUrl}/${warehouseId}/switch`, {});
+    }
+
+    createOperation(dto: WarehouseOperationDto): Observable<number> {
+        return this.http.post<number>(`${environment.apiBaseUrl}/warehouse-operations`, dto);
+    }
+
+    rollbackOperation(id: number): Observable<void> {
+        return this.http.delete<void>(`${environment.apiBaseUrl}/warehouse-operations/${id}`);
     }
 }

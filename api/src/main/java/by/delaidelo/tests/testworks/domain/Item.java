@@ -33,4 +33,13 @@ public class Item extends AbstractEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private ItemStatus status;
+
+    @OneToOne(
+            mappedBy = "item",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY,
+            optional = true
+    )
+    private WarehouseOperation warehouseOperation;
 }

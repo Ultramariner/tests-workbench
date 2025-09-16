@@ -27,6 +27,14 @@ public class WarehouseItemTypeEntityMapper {
                 );
     }
 
+    public WarehouseItemType toEntity(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return repo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("ItemType not found: " + id));
+    }
+
     public SelectListItemDto toDto(WarehouseItemType entity) {
         if (entity == null) {
             return null;

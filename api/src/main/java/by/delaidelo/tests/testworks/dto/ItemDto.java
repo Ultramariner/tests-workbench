@@ -9,10 +9,12 @@ import java.math.BigDecimal;
 
 @Data
 public class ItemDto {
+    private Long id;
     @NotNull
     private SelectListItemDto itemType;
     private Long amount;
     private BigDecimal pricePerPiece;
     private BigDecimal priceTotal;
     private ItemStatus status;
+    private Long operationId;
 }

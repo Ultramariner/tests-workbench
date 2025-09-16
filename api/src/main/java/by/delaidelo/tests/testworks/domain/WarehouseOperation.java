@@ -6,13 +6,7 @@ import java.time.LocalDate;
 import by.delaidelo.tests.testworks.enums.OperationManagementDocumentType;
 import by.delaidelo.tests.testworks.enums.WarehouseOperationState;
 import by.delaidelo.tests.testworks.enums.WarehouseOperationType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -109,4 +103,13 @@ public class WarehouseOperation extends AbstractEntity {
      */
     @Column(name = "calculated_costs")
     private BigDecimal calculatedCosts;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "item_id",
+            nullable = false,
+            unique = true,
+            updatable = false
+    )
+    private Item item;
 }

@@ -1,6 +1,6 @@
 import { BaseDto }              from './base-dto';
 import { SelectListItemDto }    from './select-list-item-dto';
-import { Item }             from './inventory-item-table';
+import { Item }             from './item';
 import {InventoryItemStatus, InventoryTransactionType} from "@/models/enums";
 
 export interface InventoryItem extends BaseDto {

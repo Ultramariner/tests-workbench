@@ -15,4 +15,8 @@ export enum InventoryItemStatus {
     Completed  = 'COMPLETED'
 }
 
+export enum WarehouseOperationType {
+    Incoming = 'INCOMING',
+    Outgoing  = 'OUTGOING'
+}
 //todo локализация

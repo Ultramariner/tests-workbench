@@ -2,29 +2,38 @@ package by.delaidelo.tests.testworks.services;
 
 import by.delaidelo.tests.testworks.dao.InventoryItemRepository;
 import by.delaidelo.tests.testworks.domain.InventoryItem;
+import by.delaidelo.tests.testworks.domain.Item;
 import by.delaidelo.tests.testworks.dto.InventoryItemDto;
+import by.delaidelo.tests.testworks.dto.ItemDto;
 import by.delaidelo.tests.testworks.dto.SelectListItemDto;
 import by.delaidelo.tests.testworks.enums.InventoryItemStatus;
 import by.delaidelo.tests.testworks.enums.ItemStatus;
 import by.delaidelo.tests.testworks.mappers.InventoryItemEntityMapper;
 import by.delaidelo.tests.testworks.mappers.InventoryItemMapper;
+import by.delaidelo.tests.testworks.mappers.ItemMapper;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class InventoryItemService {
 
     private final InventoryItemRepository inventoryItemRepository;
+    private final ItemMapper itemMapper;
     private final InventoryItemMapper inventoryItemMapper;
     private final InventoryItemEntityMapper inventoryItemEntityMapper;
 
-    public InventoryItemService(InventoryItemRepository inventoryItemRepository, InventoryItemMapper inventoryItemMapper, InventoryItemEntityMapper inventoryItemEntityMapper) {
+    public InventoryItemService(InventoryItemRepository inventoryItemRepository, ItemMapper itemMapper, InventoryItemMapper inventoryItemMapper, InventoryItemEntityMapper inventoryItemEntityMapper) {
         this.inventoryItemRepository = inventoryItemRepository;
+        this.itemMapper = itemMapper;
         this.inventoryItemMapper = inventoryItemMapper;
         this.inventoryItemEntityMapper = inventoryItemEntityMapper;
     }
@@ -62,6 +71,15 @@ public class InventoryItemService {
         InventoryItem inv = inventoryItemMapper.fromDto(dto);
         inv.setType(dto.getType());
         inv.setStatus(InventoryItemStatus.NEW);
+
+        List<Item> items = inv.getItems();
+        if (items == null) {
+            items = new ArrayList<>();
+            inv.setItems(items);
+        }
+        items.forEach(item -> item.setInventoryItem(inv));
+
+        recalcStatus(inv);
         inventoryItemRepository.save(inv);
         return inv.getId();
     }
@@ -70,7 +88,24 @@ public class InventoryItemService {
     public void update(Long id, InventoryItemDto dto) {
         InventoryItem inv = inventoryItemRepository.findById(id).orElseThrow();
         inventoryItemMapper.update(inv, dto);
+        Map<Long, Item> existing = inv.getItems().stream()
+                .collect(Collectors.toMap(Item::getId, Function.identity()));
+        List<Item> merged = new ArrayList<>();
+        for (ItemDto dtoItem : dto.getItems()) {
+            if (dtoItem.getId() != null && existing.containsKey(dtoItem.getId())) {
+                Item item = existing.get(dtoItem.getId());
+                itemMapper.update(item, dtoItem);
+                merged.add(item);
+            } else {
+                Item item = itemMapper.fromDto(dtoItem);
+                item.setInventoryItem(inv);
+                merged.add(item);
+            }
+        }
+        inv.getItems().clear();
+        inv.getItems().addAll(merged);
         recalcStatus(inv);
+
         inventoryItemRepository.save(inv);
     }
 
@@ -84,4 +119,5 @@ public class InventoryItemService {
         final var inventoryItem = inventoryItemRepository.findById(id).orElseThrow();
         return inventoryItemMapper.toDto(inventoryItem);
     }
+
 }

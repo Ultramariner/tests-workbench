@@ -13,32 +13,27 @@ import org.mapstruct.MappingTarget;
                 ContractorEntityMapper.class,
                 ContractEntityMapper.class,
                 WarehouseEntityMapper.class,
+                WarehouseItemTypeEntityMapper.class,
                 ItemMapper.class
         })
 public interface InventoryItemMapper
         extends MappableEntity<InventoryItem, InventoryItemDto> {
 
-    @Override
+    InventoryItemDto toDto(InventoryItem entity);
+
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "items", source = "items")
+    @Mapping(target = "status", ignore = true)
     InventoryItem fromDto(InventoryItemDto dto);
 
-    @Override
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "items", source = "items")
-    @Mapping(target = "type", ignore = true)
     @Mapping(target = "status", ignore = true)
+    @Mapping(target = "items",  ignore = true)
     void update(@MappingTarget InventoryItem entity, InventoryItemDto dto);
 
     @AfterMapping
-    default void linkItems(@MappingTarget InventoryItem parent) {
-        if (parent.getItems() != null) {
-            parent.getItems().forEach(item -> {
-                item.setInventoryItem(parent);
-                if (item.getStatus() == null) {
-                    item.setStatus(ItemStatus.NEW);
-                }
-            });
+    default void linkItems(@MappingTarget InventoryItem inv) {
+        if (inv.getItems() != null) {
+            inv.getItems().forEach(item -> item.setInventoryItem(inv));
         }
     }
 }

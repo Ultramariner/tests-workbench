@@ -192,6 +192,7 @@
                                             type="button"
                                             icon="pi pi-trash"
                                             class="p-button-text p-button-danger"
+                                            [disabled]="itemCtrl.get('operationId')!.value !== null"
                                             (click)="removeItem(i)">
                                         </p-button>
                                         <p-button
@@ -199,7 +200,10 @@
                                             type="button"
                                             icon="pi pi-check"
                                             class="p-button-text p-button-success"
-                                            [disabled]="!inventoryItemId"
+                                            [disabled]="
+                                               !inventoryItemId
+                                            || itemCtrl.get('operationId')!.value !== null
+                                            "
                                             (click)="confirmRow(i)">
                                         </p-button>
                                         <p-button
@@ -207,7 +211,10 @@
                                             type="button"
                                             icon="pi pi-times"
                                             class="p-button-text p-button-warning"
-                                            [disabled]="!inventoryItemId"
+                                            [disabled]="
+                                               !inventoryItemId
+                                            || itemCtrl.get('operationId')!.value === null
+                                            "
                                             (click)="cancelRow(i)">
                                         </p-button>
                                     </td>
