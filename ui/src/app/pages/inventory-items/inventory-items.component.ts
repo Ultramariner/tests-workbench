@@ -25,32 +25,41 @@ export class InventoryItemsComponent {
     query = '';
     first = 0;
     pageSize = 10;
-    contractor: SelectListItemDto|undefined;
+    contractor?: SelectListItemDto;
     contractors!: SelectListItemDto[];
+
     constructor(
         private inventoryItemService: InventoryItemService,
         private dialogService: DialogService,
         private contractorService: ContractorService
     ) {}
 
+    //todo сортировки
     loadData(event: TableLazyLoadEvent) {
         if (event.first !== undefined) {
             this.first = event.first;
         }
-        if (event.rows != null && event.rows !== 0) {
+        if (event.rows) {
             this.pageSize = event.rows;
         }
+
         const pageNumber = this.first / this.pageSize;
-        this.inventoryItemService.find(this.query, this.contractor?.id, pageNumber, this.pageSize).subscribe((res) => {
-            this.data = res.content;
-            this.totalRows = res.page.totalElements;
-            if (event.forceUpdate) event.forceUpdate();
-        });
+        this.inventoryItemService
+            .find(this.query, this.contractor?.id, pageNumber, this.pageSize)
+            .subscribe(res => {
+                this.data = res.content;
+                this.totalRows = res.page.totalElements;
+
+                // При lazy-загрузке нужно уведомить таблицу о завершении обновления
+                if (event.forceUpdate) {
+                    event.forceUpdate();
+                }
+            });
     }
 
     onFilterChange() {
         this.first = 0;
-        this.loadData({ first: 0, rows: this.pageSize });
+        this.loadData({ first: 0, rows: this.pageSize } as TableLazyLoadEvent);
     }
 
     edit(inventoryItemId?: number) {
@@ -62,31 +71,31 @@ export class InventoryItemsComponent {
                     '960px': '75vw',
                     '640px': '90vw'
                 },
-                data: {
-                    inventoryItemId  // ✅ передаём именно тот ключ, который ждёт редактор
-                },
+                data: { inventoryItemId }
             })
             .onClose.subscribe(updated => {
+            // Если в редакторе были изменения — перезагружаем список
             if (updated) {
-                this.loadData({});
+                this.loadData({ first: this.first, rows: this.pageSize } as TableLazyLoadEvent);
             }
         });
     }
 
     delete(id: number) {
         this.inventoryItemService.delete(id).subscribe(() => {
-            this.loadData({});
+            // После удаления запрашиваем заново текущую страницу
+            this.loadData({ first: this.first, rows: this.pageSize } as TableLazyLoadEvent);
         });
     }
 
     completeContractors(event: AutoCompleteCompleteEvent) {
-        this.contractorService.findSimple(event.query).subscribe(res=>{
+        this.contractorService.findSimple(event.query).subscribe(res => {
             this.contractors = res;
         });
     }
 
     clearSelection() {
         this.contractor = undefined;
-        this.loadData({});
+        this.loadData({ first: this.first, rows: this.pageSize } as TableLazyLoadEvent);
     }
 }

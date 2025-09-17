@@ -33,9 +33,15 @@ public class InventoryItem extends AbstractEntity {
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 
-    @OneToMany(mappedBy = "inventoryItem",
+    /**
+     * Позиции ведомости:
+     * каскадное сохранение/удаление, orphanRemoval удаляет связи без parent
+     */
+    @OneToMany(
+            mappedBy = "inventoryItem",
             cascade = CascadeType.ALL,
-            orphanRemoval = true)
+            orphanRemoval = true
+    )
     private List<Item> items;
 
     @Column(nullable = false)
@@ -46,3 +52,4 @@ public class InventoryItem extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     private InventoryItemStatus status;
 }
+

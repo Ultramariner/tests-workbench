@@ -1,15 +1,19 @@
 <form [formGroup]="formGroup" (ngSubmit)="save()">
     <div class="p-dialog">
         <div class="p-dialog-header">
-            <span class="text-xl font-bold">
-                {{ inventoryItemId
-                    ? 'Редактирование ведомости'
-                    : 'Создание ведомости' }}
-            </span>
+          <span class="text-xl font-bold">
+            {{ inventoryItemId
+              ? 'Редактирование ведомости'
+              : 'Создание ведомости' }}
+          </span>
         </div>
+
         <div class="p-dialog-content">
             <div class="flex flex-col gap-4 w-full">
+
+                <!-- Первая строка: три autocomplete -->
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <!-- Контрагент -->
                     <div class="flex-auto">
                         <p-autocomplete
                             [forceSelection]="true"
@@ -21,13 +25,15 @@
                             optionLabel="title"
                             showClear="true"
                             appendTo="body"
-                            fluid>
+                            fluid
+                        >
                             <ng-template let-item #item>
                                 {{ item.title }}
                             </ng-template>
                         </p-autocomplete>
                     </div>
 
+                    <!-- Договор -->
                     <div class="flex-auto">
                         <p-autocomplete
                             [forceSelection]="true"
@@ -39,13 +45,15 @@
                             optionLabel="title"
                             showClear="true"
                             appendTo="body"
-                            fluid>
+                            fluid
+                        >
                             <ng-template let-item #item>
                                 {{ item.title }}
                             </ng-template>
                         </p-autocomplete>
                     </div>
 
+                    <!-- Склад -->
                     <div class="flex-auto">
                         <p-autocomplete
                             [forceSelection]="true"
@@ -57,7 +65,8 @@
                             optionLabel="title"
                             showClear="true"
                             appendTo="body"
-                            fluid>
+                            fluid
+                        >
                             <ng-template let-item #item>
                                 {{ item.title }}
                             </ng-template>
@@ -65,6 +74,8 @@
                     </div>
                 </div>
 
+
+                <!-- Вторая строка: номер документа и дата -->
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                     <div class="flex-auto">
                         <p-floatLabel>
@@ -72,7 +83,8 @@
                                 pInputText
                                 id="documentNumber"
                                 formControlName="documentNumber"
-                                fluid/>
+                                fluid
+                            />
                             <label for="documentNumber">Номер документа</label>
                         </p-floatLabel>
                     </div>
@@ -83,45 +95,52 @@
                                 id="documentDate"
                                 formControlName="documentDate"
                                 appendTo="body"
-                                fluid>
-                            </p-datePicker>
+                                fluid
+                            ></p-datePicker>
                             <label for="documentDate">Дата ведомости</label>
                         </p-floatLabel>
                     </div>
                 </div>
+
+                <!-- Выбор типа ведомости для новой записи -->
                 <div *ngIf="!inventoryItemId">
-                    <label>Тип ведомости</label>
+                    <label for="type">Тип ведомости</label>
                     <select
                         id="type"
                         formControlName="type"
-                        class="p-inputtext w-full">
+                        class="p-inputtext w-full"
+                    >
                         <option [ngValue]="undefined" disabled>— Выберите тип —</option>
                         <option
                             *ngFor="let opt of transactionTypeOptions"
-                            [ngValue]="opt.value">
+                            [ngValue]="opt.value"
+                        >
                             {{ opt.label }}
                         </option>
                     </select>
                     <small
                         *ngIf="typeControl.invalid && (typeControl.dirty || typeControl.markAsTouched())"
-                        class="p-error">
+                        class="p-error"
+                    >
                         Выберите тип ведомости
                     </small>
                 </div>
+
+                <!-- Управление таблицей позиций -->
                 <div class="flex-auto">
                     <p-button
                         type="button"
                         label="Добавить позицию"
                         icon="pi pi-plus"
                         (onClick)="addItem()"
-                        class="mb-4">
-                    </p-button>
+                        class="mb-4"
+                    ></p-button>
                     <p-button
                         type="button"
                         label="Импорт из Excel"
                         icon="pi pi-upload"
-                        (onClick)="fileInput.click()">
-                    </p-button>
+                        (onClick)="fileInput.click()"
+                    ></p-button>
                     <input
                         #fileInput
                         type="file"
@@ -133,92 +152,102 @@
                     <div formArrayName="items">
                         <table class="p-datatable p-datatable-sm w-full">
                             <thead class="p-datatable-thead">
-                                <tr>
-                                    <th>Номенклатура</th>
-                                    <th>Кол-во</th>
-                                    <th>Цена за ед.</th>
-                                    <th>Сумма</th>
-                                    <th>Статус</th>
-                                    <th class="w-1/12">Действия</th>
-                                </tr>
+                            <tr>
+                                <th>Номенклатура</th>
+                                <th>Кол-во</th>
+                                <th>Цена за ед.</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th class="w-1/12">Действия</th>
+                            </tr>
                             </thead>
+
                             <tbody class="p-datatable-tbody">
-                                <tr
-                                    *ngFor="let itemCtrl of items.controls; let i = index"
-                                    [formGroupName]="i">
-                                    <td class="w-1/3">
-                                        <p-autocomplete
-                                            [forceSelection]="true"
-                                            formControlName="itemType"
-                                            [suggestions]="warehouseItemTypes"
-                                            (completeMethod)="completeWarehouseItemTypes($event)"
-                                            placeholder="Товар"
-                                            optionLabel="title"
-                                            showClear="true"
-                                            appendTo="body"
-                                            fluid>
-                                            <ng-template let-type #item>
-                                                {{ type.title }} ({{ type.units }})
-                                            </ng-template>
-                                        </p-autocomplete>
-                                    </td>
-                                    <td class="w-1/6">
-                                        <input
-                                            pInputText
-                                            type="number"
-                                            formControlName="amount"
-                                            min="0"
-                                            class="w-full"/>
-                                    </td>
-                                    <td class="w-1/6">
-                                        <input
-                                            pInputText
-                                            type="number"
-                                            formControlName="pricePerPiece"
-                                            min="0"
-                                            class="w-full"/>
-                                    </td>
-                                    <td class="w-1/6 text-right">
-                                        {{ (itemCtrl.get('amount')!.value || 0)
-                                        * (itemCtrl.get('pricePerPiece')!.value || 0)
-                                            | number : '1.2-2' }}
-                                    </td>
-                                    <td>
-                                        {{ itemCtrl.get('status')!.value }}
-                                    </td>
-                                    <td class="w-1/12">
-                                        <p-button
-                                            pButton
-                                            type="button"
-                                            icon="pi pi-trash"
-                                            class="p-button-text p-button-danger"
-                                            [disabled]="itemCtrl.get('operationId')!.value !== null"
-                                            (click)="removeItem(i)">
-                                        </p-button>
-                                        <p-button
-                                            pButton
-                                            type="button"
-                                            icon="pi pi-check"
-                                            class="p-button-text p-button-success"
-                                            [disabled]="
-                                               !inventoryItemId
-                                            || itemCtrl.get('operationId')!.value !== null
-                                            "
-                                            (click)="confirmRow(i)">
-                                        </p-button>
-                                        <p-button
-                                            pButton
-                                            type="button"
-                                            icon="pi pi-times"
-                                            class="p-button-text p-button-warning"
-                                            [disabled]="
-                                               !inventoryItemId
-                                            || itemCtrl.get('operationId')!.value === null
-                                            "
-                                            (click)="cancelRow(i)">
-                                        </p-button>
-                                    </td>
-                                </tr>
+                            <tr
+                                *ngFor="let itemCtrl of items.controls; let i = index"
+                                [formGroupName]="i"
+                            >
+                                <td class="w-1/3">
+                                    <p-autocomplete
+                                        [forceSelection]="true"
+                                        formControlName="itemType"
+                                        [suggestions]="warehouseItemTypes"
+                                        (completeMethod)="completeWarehouseItemTypes($event)"
+                                        placeholder="Товар"
+                                        optionLabel="title"
+                                        showClear="true"
+                                        appendTo="body"
+                                        fluid
+                                    >
+                                        <ng-template let-type #item>
+                                            {{ type.title }} ({{ type.units }})
+                                        </ng-template>
+                                    </p-autocomplete>
+                                </td>
+
+                                <td class="w-1/6">
+                                    <input
+                                        pInputText
+                                        type="number"
+                                        formControlName="amount"
+                                        min="0"
+                                        class="w-full"
+                                    />
+                                </td>
+
+                                <td class="w-1/6">
+                                    <input
+                                        pInputText
+                                        type="number"
+                                        formControlName="pricePerPiece"
+                                        min="0"
+                                        class="w-full"
+                                    />
+                                </td>
+
+                                <td class="w-1/6 text-right">
+                                    {{ (itemCtrl.get('amount')!.value || 0)
+                                * (itemCtrl.get('pricePerPiece')!.value || 0)
+                                    | number : '1.2-2' }}
+                                </td>
+
+                                <td>
+                                    {{ itemCtrl.get('status')!.value }}
+                                </td>
+
+                                <td class="w-1/12">
+                                    <p-button
+                                        pButton
+                                        type="button"
+                                        icon="pi pi-trash"
+                                        class="p-button-text p-button-danger"
+                                        [disabled]="itemCtrl.get('operationId')!.value !== null"
+                                        (click)="removeItem(i)"
+                                    ></p-button>
+                                    <p-button
+                                        pButton
+                                        type="button"
+                                        icon="pi pi-check"
+                                        class="p-button-text p-button-success"
+                                        [disabled]="
+                        !inventoryItemId ||
+                        itemCtrl.get('operationId')!.value !== null
+                      "
+                                        (click)="confirmRow(i)"
+                                    ></p-button>
+                                    <p-button
+                                        pButton
+                                        type="button"
+                                        icon="pi pi-times"
+                                        class="p-button-text p-button-warning"
+                                        [disabled]="
+                        !inventoryItemId ||
+                        itemCtrl.get('operationId')!.value === null
+                      "
+                                        (click)="cancelRow(i)"
+                                    ></p-button>
+                                </td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>
@@ -231,14 +260,14 @@
                 type="submit"
                 label="Сохранить"
                 [disabled]="formGroup.invalid"
-                severity="success">
-            </p-button>
+                severity="success"
+            ></p-button>
             <p-button
                 type="button"
                 label="Отмена"
                 (onClick)="cancel()"
-                severity="danger">
-            </p-button>
+                severity="danger"
+            ></p-button>
         </div>
     </div>
 </form>

@@ -21,7 +21,7 @@ import java.util.function.Function;
 public class WarehouseController {
     private final WarehousesService service;
     private final WarehouseMapper mapper;
-    //todo пересмотреть
+    //todo пересмотреть маппинг
     private final Function<WarehouseDto, SelectListItemDto> toItem =
             dto -> new SelectListItemDto(dto.getId(), dto.getTitle());
 

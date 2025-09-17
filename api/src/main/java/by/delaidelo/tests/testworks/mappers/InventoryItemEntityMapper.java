@@ -17,12 +17,22 @@ public class InventoryItemEntityMapper {
         this.inventoryItemRepository = inventoryItemRepository;
     }
 
+    /**
+     * Item для списочного отображения: id + documentNumber
+     */
     public SelectListItemDto fromInventoryItem(InventoryItem inventoryItem) {
-        if (Objects.isNull(inventoryItem))
+        if (inventoryItem == null) {
             return null;
-        return new SelectListItemDto(inventoryItem.getId(), inventoryItem.getDocumentNumber());
+        }
+        return new SelectListItemDto(
+                inventoryItem.getId(),
+                inventoryItem.getDocumentNumber()
+        );
     }
 
+    /**
+     * Поиск InventoryItem по элементу списка
+     */
     public InventoryItem toInventoryItem(SelectListItemDto dto) {
         return Optional.ofNullable(dto)
                 .map(SelectListItemDto::id)
@@ -30,3 +40,4 @@ public class InventoryItemEntityMapper {
                 .orElse(null);
     }
 }
+

@@ -21,10 +21,10 @@ import static org.mockito.Mockito.when;
 public class ItemEntityMapperTest {
 
     @Mock
-    InventoryItemRepository invRepo;
+    private InventoryItemRepository invRepo;
 
     @InjectMocks
-    ItemEntityMapper mapper;
+    private ItemEntityMapper mapper;
 
     @BeforeEach
     void init() {
@@ -40,9 +40,9 @@ public class ItemEntityMapperTest {
     void fromInventoryItem_NotNull() {
         Item item = new Item();
         item.setId(7L);
+
         WarehouseItemType type = new WarehouseItemType();
         type.setTitle("X");
-        type.setGroup(WarehouseItemGroup.GOODS);
         item.setItemType(type);
 
         SelectListItemDto dto = mapper.fromInventoryItem(item);
@@ -63,7 +63,9 @@ public class ItemEntityMapperTest {
     @Test
     void toInventoryItem_NotFoundOrNull() {
         assertNull(mapper.toInventoryItem(null));
+
         when(invRepo.findById(9L)).thenReturn(Optional.empty());
         assertNull(mapper.toInventoryItem(new SelectListItemDto(9L, "A")));
     }
 }
+

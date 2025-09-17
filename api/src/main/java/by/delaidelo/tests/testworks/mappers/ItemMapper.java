@@ -6,8 +6,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring",
-        uses = WarehouseItemTypeEntityMapper.class)
+@Mapper(
+        componentModel = "spring",
+        uses = WarehouseItemTypeEntityMapper.class
+)
 public interface ItemMapper {
 
     @Mapping(target = "operationId", source = "warehouseOperation.id")
@@ -22,5 +24,5 @@ public interface ItemMapper {
     @Mapping(target = "inventoryItem", ignore = true)
     @Mapping(target = "warehouseOperation", ignore = true)
     void update(@MappingTarget Item entity, ItemDto dto);
-
 }
+

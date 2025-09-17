@@ -20,5 +20,5 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
             Long contractorId, String documentNumber, Pageable pageable);
 
     Page<InventoryItem> findAllByContractor_TitleContainingIgnoreCase(String name,
-                                                                     Pageable pageable);
+                                                                      Pageable pageable);
 }

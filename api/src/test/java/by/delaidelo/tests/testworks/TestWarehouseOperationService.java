@@ -24,33 +24,34 @@ import static org.junit.jupiter.api.Assertions.*;
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @ComponentScan
 public class TestWarehouseOperationService {
+
     @Autowired
     private WarehouseOperationService service;
+
     @Autowired
     private WarehouseOperationRepository opres;
+
     @Autowired
     private WarehouseRepositry warehouseRepositry;
+
     @Autowired
     private WarehouseItemTypeRepository itemTypeRepository;
+
     @Autowired
     private ItemRepository itemRepository;
+
     @Autowired
     private InventoryItemRepository invRepo;
 
-    // public TestWarehouseOperationService(WarehouseOperationService service, WarehouseOperationRepository opres,
-    //         WarehouseRepositry warehouseRepositry, WarehouseItemTypeRepository itemTypeRepository) {
-    //     this.service = service;
-    //     this.opres = opres;
-    //     this.warehouseRepositry = warehouseRepositry;
-    //     this.itemTypeRepository = itemTypeRepository;
-    // }
-
+    /**
+     * Генерирует входящую операцию вместе с необходимыми сущностями:
+     * InventoryItem, Warehouse, WarehouseItemType, Item
+     */
     private WarehouseOperation generateIncomingOperation() {
-
         InventoryItem parentInv = new InventoryItem();
         parentInv.setDocumentDate(LocalDate.now());
         parentInv.setDocumentNumber("PARENT");
-        parentInv.setType(InventoryTransactionType.INCOMING);    // любой валидный enum
+        parentInv.setType(InventoryTransactionType.INCOMING);
         parentInv.setStatus(InventoryItemStatus.NEW);
         parentInv = invRepo.save(parentInv);
 
@@ -61,6 +62,7 @@ public class TestWarehouseOperationService {
             x.setEnabled(true);
             return warehouseRepositry.save(x);
         });
+
         WarehouseItemType it = itemTypeRepository.findById(1L).orElseGet(() -> {
             WarehouseItemType t = new WarehouseItemType();
             t.setTitle("IT1");
@@ -94,15 +96,15 @@ public class TestWarehouseOperationService {
         return op;
     }
 
-        @Test
+    @Test
     @Transactional
     void testCreateIncoming() {
-        final var operation = generateIncomingOperation();
-        final var operationId = service.create(operation);
+        WarehouseOperation operation = generateIncomingOperation();
+        Long operationId = service.create(operation);
+
         assertNotNull(operationId);
-        final var createdOperationOpt = opres.findById(operationId);
-        assertTrue(createdOperationOpt.isPresent());
-        final var newOp = createdOperationOpt.get();
+
+        WarehouseOperation newOp = opres.findById(operationId).orElseThrow();
         assertNull(newOp.getSource());
         assertNull(newOp.getReference());
         assertNull(newOp.getRemainingQuantity());
@@ -114,20 +116,24 @@ public class TestWarehouseOperationService {
     @Test
     @Transactional
     void createAndProcess() {
-        final var operation = generateIncomingOperation();
-        final var operationId = service.create(operation);
-        assertNotNull(operationId);
+        WarehouseOperation operation = generateIncomingOperation();
+        Long operationId = service.create(operation);
+
         service.process(operationId);
-        final var processedOperation = opres.findById(operationId).orElseThrow();
-        assertNotEquals(WarehouseOperationState.PREPARED, processedOperation.getState());
-        assertEquals(processedOperation.getQuantity(), processedOperation.getRemainingQuantity());
-        assertEquals(processedOperation.getCalculatedCosts(), processedOperation.getPrice());
+
+        WarehouseOperation processed = opres.findById(operationId)
+                .orElseThrow();
+
+        // после process state точно изменится и должны заполняться remainingQuantity и calculatedCosts
+        assertNotEquals(WarehouseOperationState.PREPARED, processed.getState());
+        assertEquals(processed.getQuantity(), processed.getRemainingQuantity());
+        assertEquals(processed.getCalculatedCosts(), processed.getPrice());
     }
 
     @Test
     @Transactional
     void testRollbackPrepared_RemovesOperation() {
-        var op = generateIncomingOperation();
+        WarehouseOperation op = generateIncomingOperation();
         Long id = service.create(op);
 
         assertTrue(opres.existsById(id));
@@ -140,7 +146,7 @@ public class TestWarehouseOperationService {
     @Test
     @Transactional
     void testRollbackNonPrepared_Throws() {
-        var op = generateIncomingOperation();
+        WarehouseOperation op = generateIncomingOperation();
         Long id = service.create(op);
         service.process(id);
 
@@ -148,7 +154,8 @@ public class TestWarehouseOperationService {
                 IllegalStateException.class,
                 () -> service.rollback(id)
         );
+
         assertTrue(ex.getMessage().contains("Cannot rollback operation in state"));
     }
-
 }
+

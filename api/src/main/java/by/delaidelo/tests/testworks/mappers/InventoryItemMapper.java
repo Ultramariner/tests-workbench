@@ -8,14 +8,16 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring",
+@Mapper(
+        componentModel = "spring",
         uses = {
                 ContractorEntityMapper.class,
                 ContractEntityMapper.class,
                 WarehouseEntityMapper.class,
                 WarehouseItemTypeEntityMapper.class,
                 ItemMapper.class
-        })
+        }
+)
 public interface InventoryItemMapper {
 
     InventoryItemDto toDto(InventoryItem entity);
@@ -26,9 +28,12 @@ public interface InventoryItemMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)
-    @Mapping(target = "items",  ignore = true)
+    @Mapping(target = "items", ignore = true)
     void update(@MappingTarget InventoryItem entity, InventoryItemDto dto);
 
+    /**
+     * После маппинга — установить обратную ссылку на родительский InventoryItem
+     */
     @AfterMapping
     default void linkItems(@MappingTarget InventoryItem inv) {
         if (inv.getItems() != null) {
@@ -36,3 +41,4 @@ public interface InventoryItemMapper {
         }
     }
 }
+

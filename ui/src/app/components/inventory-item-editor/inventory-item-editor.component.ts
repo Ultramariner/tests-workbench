@@ -34,25 +34,34 @@ import {WarehouseOperationDto} from "../../../interfaces/warehouse-operation-dto
     selector: 'app-inventory-item-editor',
     templateUrl: './inventory-item-editor.component.html',
     styleUrls: ['./inventory-item-editor.component.css'],
-    imports: [FloatLabel, InputText, Button, FormsModule, ReactiveFormsModule, AutoComplete, DatePicker, EditorModule,
-        CommonModule, DecimalPipe]
+    imports: [
+        FloatLabel,
+        InputText,
+        Button,
+        FormsModule,
+        ReactiveFormsModule,
+        AutoComplete,
+        DatePicker,
+        EditorModule,
+        CommonModule,
+        DecimalPipe
+    ]
 })
 export class InventoryItemEditorComponent implements OnInit {
     @ViewChild('fileInput', { static: true })
     fileInput!: ElementRef<HTMLInputElement>;
+
     inventoryItemId!: number;
     formGroup: FormGroup;
     contractors!: SelectListItemDto[];
     contracts!: SelectListItemDto[];
     warehouses!: SelectListItemDto[];
     warehouseItemTypes: SelectListItemDto[] = [];
-    private originalItems: Item[] = [];
-    InventoryTransactionType = InventoryTransactionType;
     transactionTypeOptions: { value: InventoryTransactionType; label: string }[] = [
         { value: InventoryTransactionType.Incoming, label: 'Приходная' },
         { value: InventoryTransactionType.Outgoing, label: 'Отгрузочная' }
     ];
-//todo отдавать только id через hiddenInput?
+    // todo отдавать только id через hiddenInput?
 
     constructor(
         private config: DynamicDialogConfig,
@@ -65,13 +74,13 @@ export class InventoryItemEditorComponent implements OnInit {
         private fb: FormBuilder
     ) {
         this.formGroup = fb.group({
-            documentDate: [undefined, Validators.required],
+            documentDate:   [undefined, Validators.required],
             documentNumber: [undefined, Validators.required],
-            contractor: [undefined, Validators.required],
-            contract: [undefined, Validators.required],
-            warehouse: [undefined, Validators.required],
-            items: this.fb.array([]),
-            type: [undefined, Validators.required]
+            contractor:     [undefined, Validators.required],
+            contract:       [undefined, Validators.required],
+            warehouse:      [undefined, Validators.required],
+            items:          this.fb.array([]),
+            type:           [undefined, Validators.required]
         });
     }
 
@@ -82,12 +91,12 @@ export class InventoryItemEditorComponent implements OnInit {
             this.service.findById(id).subscribe(dto => {
                 dto.documentDate = new Date(dto.documentDate);
                 this.formGroup.patchValue({
-                    documentDate: dto.documentDate,
+                    documentDate:   dto.documentDate,
                     documentNumber: dto.documentNumber,
-                    contractor: dto.contractor,
-                    contract: dto.contract,
-                    warehouse: dto.warehouse,
-                    type: dto.type
+                    contractor:     dto.contractor,
+                    contract:       dto.contract,
+                    warehouse:      dto.warehouse,
+                    type:           dto.type
                 });
                 this.setItems(dto.items || []);
             });
@@ -98,15 +107,18 @@ export class InventoryItemEditorComponent implements OnInit {
         return this.formGroup.get('items') as FormArray;
     }
 
+    /**
+     * Формирует группы контролов для массива позиций
+     */
     private setItems(list: Item[]) {
         const groups = list.map(it =>
             this.fb.group({
-                id: [it.id ?? null],
-                itemType: [it.itemType, Validators.required],
-                amount: [it.amount, [Validators.required, Validators.min(1)]],
+                id:            [it.id ?? null],
+                itemType:      [it.itemType, Validators.required],
+                amount:        [it.amount, [Validators.required, Validators.min(1)]],
                 pricePerPiece: [it.pricePerPiece, [Validators.required, Validators.min(0)]],
                 status:        [it.status || ItemStatus.New],
-                operationId:    [it.operationId || null]
+                operationId:   [it.operationId || null]
             })
         );
         this.formGroup.setControl('items', this.fb.array(groups));
@@ -115,9 +127,9 @@ export class InventoryItemEditorComponent implements OnInit {
     addItem() {
         this.items.push(
             this.fb.group({
-                id: [null],
-                itemType: [null, Validators.required],
-                amount: [0, [Validators.required, Validators.min(1)]],
+                id:            [null],
+                itemType:      [null, Validators.required],
+                amount:        [0, [Validators.required, Validators.min(1)]],
                 pricePerPiece: [0, [Validators.required, Validators.min(0)]],
                 status:        [ItemStatus.New],
                 operationId:   [null]
@@ -129,146 +141,135 @@ export class InventoryItemEditorComponent implements OnInit {
         this.items.removeAt(index);
     }
 
+    /**
+     * Подтверждение строки: создание операции на складе
+     */
     confirmRow(index: number) {
-        const row = this.items.at(index);
-        const itemType = row.get('itemType')!.value;
+        const row       = this.items.at(index);
+        const itemType  = row.get('itemType')!.value;
         const warehouse = this.formGroup.get('warehouse')!.value;
         const amount    = row.get('amount')!.value;
         const price     = row.get('pricePerPiece')!.value;
         const itemId    = row.get('id')!.value;
+
         const dto: WarehouseOperationDto = {
-            warehouseId:    warehouse.id,
-            itemTypeId:     itemType.id,
-            type:           this.formGroup.get('type')!.value === InventoryTransactionType.Incoming
+            warehouseId:   warehouse.id,
+            itemTypeId:    itemType.id,
+            type:          this.formGroup.get('type')!.value === InventoryTransactionType.Incoming
                 ? WarehouseOperationType.Incoming
                 : WarehouseOperationType.Outgoing,
-            ownerDocType:   'WAREHOUSE_INCOMING_DOCUMENT',
-            ownerDocId:     this.inventoryItemId,
-            ownerDocInfo:   '',
-            operationDate:  this.formGroup.get('documentDate')!.value.toISOString(),
-            quantity:       amount,
-            price:          price,
-            totalSum:       amount * price,
-            itemId:         itemId
+            ownerDocType:  'WAREHOUSE_INCOMING_DOCUMENT',
+            ownerDocId:    this.inventoryItemId,
+            ownerDocInfo:  '',
+            operationDate: this.formGroup.get('documentDate')!.value.toISOString(),
+            quantity:      amount,
+            price:         price,
+            totalSum:      amount * price,
+            itemId:        itemId
         };
 
-        this.warehouseService.createOperation(dto)
-            .subscribe({
-                next: opId => {
-                    row.patchValue({
-                        status:      ItemStatus.Confirmed,
-                        operationId: opId
-                    });
-                },
-                error: err => console.error('Не удалось создать операцию:', err)
-            });
+        this.warehouseService.createOperation(dto).subscribe({
+            next: opId => {
+                row.patchValue({
+                    status:      ItemStatus.Confirmed,
+                    operationId: opId
+                });
+            },
+            error: err => console.error('Не удалось создать операцию:', err)
+        });
     }
 
+    /**
+     * Отмена операции: rollback или просто пометка Cancelled
+     */
     cancelRow(index: number) {
-        const row = this.items.at(index);
+        const row  = this.items.at(index);
         const opId = row.get('operationId')!.value;
+
         if (opId) {
-            this.warehouseService.rollbackOperation(opId)
-                .subscribe({
-                    next: () => {
-                        row.patchValue({
-                            status:      ItemStatus.Cancelled,
-                            operationId: null
-                        });
-                    },
-                    error: err => console.error('Не удалось отменить операцию:', err)
-                });
+            this.warehouseService.rollbackOperation(opId).subscribe({
+                next: () => {
+                    row.patchValue({
+                        status:      ItemStatus.Cancelled,
+                        operationId: null
+                    });
+                },
+                error: err => console.error('Не удалось отменить операцию:', err)
+            });
         } else {
             row.patchValue({ status: ItemStatus.Cancelled });
         }
     }
 
+    /**
+     * Обработка загрузки Excel-файла и создание позиций
+     */
     onFileSelected(evt: Event) {
         const input = evt.target as HTMLInputElement;
-        const file = input.files?.[0];
+        const file  = input.files?.[0];
         if (!file) {
             return;
         }
 
-        readXlsxFile(file).then((rows: unknown[][]) => {
-            const dataRows = rows.slice(1);
-            const rawItems = dataRows.map(row => {
-                const [title, units, amount, pricePerPiece] = row;
-                return {
-                    title:    String(title || '').trim(),
-                    units:    String(units || '').trim(),
-                    amount:   Number(amount) || 0,
-                    pricePerPiece: Number(pricePerPiece) || 0
-                };
-            });
-            const enriched$: Observable<Item>[] = rawItems.map(raw => {
-                return this.warehouseItemTypeService
-                    .findSimple(raw.title)
-                    .pipe(
+        readXlsxFile(file)
+            .then((rows: unknown[][]) => {
+                const dataRows = rows.slice(1);
+                const rawItems = dataRows.map(row => {
+                    const [title, units, amount, pricePerPiece] = row;
+                    return {
+                        title:         String(title || '').trim(),
+                        units:         String(units || '').trim(),
+                        amount:        Number(amount) || 0,
+                        pricePerPiece: Number(pricePerPiece) || 0
+                    };
+                });
+
+                // Обогащаем rawItems, запрашивая типы товаров
+                const enriched$: Observable<Item>[] = rawItems.map(raw =>
+                    this.warehouseItemTypeService.findSimple(raw.title).pipe(
                         map(suggestions => {
                             const match = suggestions.find(s => s.title === raw.title);
                             if (!match) {
                                 throw new Error(`Тип товара не найден: ${raw.title}`);
                             }
                             return {
-                                itemType:    match,
-                                amount:      raw.amount,
+                                itemType:      match,
+                                amount:        raw.amount,
                                 pricePerPiece: raw.pricePerPiece,
-                                overallPrice: raw.amount * raw.pricePerPiece
+                                overallPrice:  raw.amount * raw.pricePerPiece
                             } as Item;
                         })
-                    );
+                    )
+                );
+
+                // Ждём завершения всех запросов и устанавливаем массив контролов
+                forkJoin(enriched$).subscribe({
+                    next: items => this.setItems(items),
+                    error: err => console.error('Ошибка при обогащении типов товаров:', err)
+                });
+            })
+            .catch(err => {
+                console.error('Ошибка при чтении Excel:', err);
             });
 
-            forkJoin(enriched$).subscribe({
-                next: (items: Item[]) => {
-                    this.setItems(items);
-                },
-                error: err => {
-                    console.error('Ошибка при обогащении типов товаров:', err);
-                }
-            });
-        }).catch(err => {
-            console.error('Ошибка при чтении Excel:', err);
-        });
         input.value = '';
     }
 
+    // Методы автокомплита
     completeWarehouseItemTypes(event: AutoCompleteCompleteEvent) {
-        this.warehouseItemTypeService
-            .findSimple(event.query)
-            .subscribe(res => {
-                this.warehouseItemTypes = res;
-            });
-    }
-
-    get typeControl(): FormControl {
-        return this.formGroup.get('type') as FormControl;
-    }
-
-    save() {
-        const payload = this.formGroup.getRawValue() as InventoryItem;
-        if (this.inventoryItemId) {
-            this.service.update(this.inventoryItemId, payload)
-                .subscribe(() => this.ref.close(true));
-        } else {
-            this.service.create(payload)
-                .subscribe(() => this.ref.close(true));
-        }
-    }
-
-    cancel() {
-        this.ref.close(false);
+        this.warehouseItemTypeService.findSimple(event.query).subscribe(res => {
+            this.warehouseItemTypes = res;
+        });
     }
 
     completeContractors(event: AutoCompleteCompleteEvent) {
-        this.contractorService.findSimple(event.query).subscribe(res=>{
+        this.contractorService.findSimple(event.query).subscribe(res => {
             this.contractors = res;
         });
     }
 
     completeContracts(event: AutoCompleteCompleteEvent) {
-        this.contractService.findSimple(event.query).subscribe(res=>{
+        this.contractService.findSimple(event.query).subscribe(res => {
             this.contracts = res;
         });
     }
@@ -285,5 +286,23 @@ export class InventoryItemEditorComponent implements OnInit {
         this.formGroup.controls["warehouse"].setValue(undefined);
     }
 
+    get typeControl(): FormControl {
+        return this.formGroup.get('type') as FormControl;
+    }
+
+    save() {
+        const payload = this.formGroup.getRawValue() as InventoryItem;
+        if (this.inventoryItemId) {
+            this.service.update(this.inventoryItemId, payload).subscribe(() => this.ref.close(true));
+        } else {
+            this.service.create(payload).subscribe(() => this.ref.close(true));
+        }
+    }
+
+    cancel() {
+        this.ref.close(false);
+    }
+
     protected readonly ItemStatus = ItemStatus;
 }
+

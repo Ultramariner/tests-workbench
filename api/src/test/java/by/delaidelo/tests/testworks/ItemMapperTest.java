@@ -29,9 +29,11 @@ public class ItemMapperTest {
     void toDto_ShouldMapOperationId() {
         WarehouseOperation op = new WarehouseOperation();
         op.setId(42L);
+
         Item entity = new Item();
         entity.setId(7L);
         entity.setWarehouseOperation(op);
+
         ItemDto dto = mapper.toDto(entity);
         assertEquals(7L, dto.getId());
         assertEquals(42L, dto.getOperationId());
@@ -42,16 +44,22 @@ public class ItemMapperTest {
         ItemDto dto = new ItemDto();
         dto.setId(99L);
         dto.setOperationId(13L);
+
+        // проверяем создание новой сущности
         Item fresh = mapper.fromDto(dto);
         assertNull(fresh.getId());
         assertNull(fresh.getWarehouseOperation());
         assertNull(fresh.getInventoryItem());
+
+        // проверяем обновление существующей сущности
         Item existing = new Item();
         existing.setId(5L);
         existing.setWarehouseOperation(new WarehouseOperation());
         existing.setInventoryItem(new InventoryItem());
+
         mapper.update(existing, dto);
         assertEquals(5L, existing.getId());
         assertNotNull(existing.getWarehouseOperation());
     }
 }
+

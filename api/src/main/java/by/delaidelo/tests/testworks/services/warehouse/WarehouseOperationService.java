@@ -18,14 +18,22 @@ import lombok.RequiredArgsConstructor;
 @Service
 public class WarehouseOperationService {
 
-    private final WarehouseOperationRepository opres;
+    private final WarehouseOperationRepository opRes;
     private final List<AbstractWarehouseOperationProcessor> processors;
 
+    //todo проверка наличия предметов на складе (после process())
+    //todo перемещение между складами
+    /**
+     * Создание новой операции:
+     * - устанавливаем начальное состояние PREPARED
+     * - очищаем ссылки на source/reference в зависимости от типа
+     */
     @Transactional
     public Long create(@NotNull WarehouseOperation operation) {
         operation.setState(WarehouseOperationState.PREPARED);
         operation.setCalculatedCosts(null);
         operation.setRemainingQuantity(null);
+
         if (operation.getType() == WarehouseOperationType.INCOMING) {
             operation.setSource(null);
             operation.setReference(null);
@@ -34,47 +42,56 @@ public class WarehouseOperationService {
         } else {
             operation.setSource(null);
         }
-        opres.save(operation);
+
+        opRes.save(operation);
         return operation.getId();
     }
 
+    //todo добавить проведение операций и справочник предметов на складах + страницы
     /**
-     * Обработка и применение действия указанного в операции, заполнение необходимых
-     * сервисных полей
-     * 
-     * @param operationId
+     * Обработка и применение операции:
+     * - находим подходящий процессор по типу операции
+     * - выполняем логику в нем
      */
     @Transactional
     public void process(@NotNull Long operationId) {
-        final var operation = opres.findById(operationId).orElseThrow();
-        final var processor = processors
-                .stream()
+        var operation = opRes.findById(operationId).orElseThrow();
+        var processor = processors.stream()
                 .filter(p -> p.supportedType() == operation.getType())
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Unsupported operation type!"));
+                .orElseThrow(() ->
+                        new IllegalStateException("Unsupported operation type!")
+                );
         processor.process(operation);
     }
 
     /**
-     * Отмена действия указанного в операции
-     * 
-     * @param operationId
+     * Отмена операции:
+     * - проверяем, что состояние PREPARED
+     * - откатываем через процессор и удаляем запись
      */
     @Transactional
     public void rollback(@NotNull Long operationId) {
-        WarehouseOperation operation = opres.findById(operationId)
-                .orElseThrow(() -> new EntityNotFoundException("Operation not found: " + operationId));
+        var operation = opRes.findById(operationId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Operation not found: " + operationId)
+                );
+
         if (operation.getState() != WarehouseOperationState.PREPARED) {
             throw new IllegalStateException(
                     "Cannot rollback operation in state " + operation.getState()
             );
         }
+
         var processor = processors.stream()
                 .filter(p -> p.supportedType() == operation.getType())
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Unsupported operation type!"));
-        processor.rollback(operation);
-        opres.delete(operation);
-    }
+                .orElseThrow(() ->
+                        new IllegalStateException("Unsupported operation type!")
+                );
 
+        processor.rollback(operation);
+        opRes.delete(operation);
+    }
 }
+

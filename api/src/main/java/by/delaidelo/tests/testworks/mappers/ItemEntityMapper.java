@@ -18,12 +18,22 @@ public class ItemEntityMapper {
         this.inventoryItemRepository = inventoryItemRepository;
     }
 
+    /**
+     * Конвертация сущности Item в элемент списка
+     */
     public SelectListItemDto fromInventoryItem(Item item) {
-        if (Objects.isNull(item))
+        if (item == null) {
             return null;
-        return new SelectListItemDto(item.getId(), item.getItemType().getTitle());
+        }
+        return new SelectListItemDto(
+                item.getId(),
+                item.getItemType().getTitle()
+        );
     }
 
+    /**
+     * Поиск InventoryItem по DTO-элементу списка
+     */
     public InventoryItem toInventoryItem(SelectListItemDto dto) {
         return Optional.ofNullable(dto)
                 .map(SelectListItemDto::id)
@@ -31,3 +41,4 @@ public class ItemEntityMapper {
                 .orElse(null);
     }
 }
+

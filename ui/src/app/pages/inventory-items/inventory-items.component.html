@@ -1,5 +1,6 @@
 <div class="card">
     <div class="font-semibold text-xl mb-4">Ведомости ТМЦ</div>
+
     <p-table
         [value]="data"
         [lazy]="true"
@@ -8,42 +9,44 @@
         [(first)]="first"
         [totalRecords]="totalRows"
         [rowsPerPageOptions]="[10,20,50]"
-        (onLazyLoad)="loadData($event)">
+        (onLazyLoad)="loadData($event)"
+    >
         <ng-template #caption>
             <div class="flex gap-4 items-center">
+        <span class="grow">
+          <input
+              pInputText
+              [(ngModel)]="query"
+              placeholder="Поиск"
+              (ngModelChange)="onFilterChange()"
+              fluid
+          />
+        </span>
                 <span class="grow">
-                    <input
-                        pInputText
-                        [(ngModel)]="query"
-                        placeholder="Поиск"
-                        (ngModelChange)="onFilterChange()"
-                        fluid
-                    />
-                </span>
-                <span class="grow">
-                    <p-autocomplete
-                        [forceSelection]="true"
-                        [(ngModel)]="contractor"
-                        [suggestions]="contractors"
-                        (completeMethod)="completeContractors($event)"
-                        (onSelect)="onFilterChange()"
-                        (onClear)="onFilterChange()"
-                        placeholder="Выбирите контрагента"
-                        optionLabel="title"
-                        showClear="true"
-                        fluid>
-                            <ng-template #item let-item>
-                                {{ item.title }}
-                            </ng-template>
-                    </p-autocomplete>
-                </span>
+          <p-autocomplete
+              [forceSelection]="true"
+              [(ngModel)]="contractor"
+              [suggestions]="contractors"
+              (completeMethod)="completeContractors($event)"
+              (onSelect)="onFilterChange()"
+              (onClear)="onFilterChange()"
+              placeholder="Выбирите контрагента"
+              optionLabel="title"
+              showClear="true"
+              fluid
+          >
+            <ng-template #item let-item>
+              {{ item.title }}
+            </ng-template>
+          </p-autocomplete>
+        </span>
                 <span>
-                    <p-button
-                        icon="pi pi-plus"
-                        label="Добавить"
-                        (onClick)="edit()">
-                    </p-button>
-                </span>
+          <p-button
+              icon="pi pi-plus"
+              label="Добавить"
+              (onClick)="edit()"
+          ></p-button>
+        </span>
             </div>
         </ng-template>
 
@@ -86,4 +89,3 @@
         </ng-template>
     </p-table>
 </div>
-

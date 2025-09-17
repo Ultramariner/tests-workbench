@@ -31,36 +31,43 @@ public class InventoryItemService {
     private final InventoryItemMapper inventoryItemMapper;
     private final InventoryItemEntityMapper inventoryItemEntityMapper;
 
-    public InventoryItemService(InventoryItemRepository inventoryItemRepository, ItemMapper itemMapper, InventoryItemMapper inventoryItemMapper, InventoryItemEntityMapper inventoryItemEntityMapper) {
-        this.inventoryItemRepository = inventoryItemRepository;
-        this.itemMapper = itemMapper;
-        this.inventoryItemMapper = inventoryItemMapper;
-        this.inventoryItemEntityMapper = inventoryItemEntityMapper;
+    public InventoryItemService(
+            InventoryItemRepository inventoryItemRepository,
+            ItemMapper itemMapper,
+            InventoryItemMapper inventoryItemMapper,
+            InventoryItemEntityMapper inventoryItemEntityMapper
+    ) {
+        this.inventoryItemRepository      = inventoryItemRepository;
+        this.itemMapper                   = itemMapper;
+        this.inventoryItemMapper          = inventoryItemMapper;
+        this.inventoryItemEntityMapper    = inventoryItemEntityMapper;
     }
 
     @Transactional(readOnly = true)
     public Page<InventoryItemDto> find(
-            String query, Long contractorId, Pageable pageable) {
-
+            String query,
+            Long contractorId,
+            Pageable pageable
+    ) {
         Page<InventoryItem> page;
-
         boolean hasContractor = contractorId != null;
         boolean hasQuery      = query != null && !query.isBlank();
 
         if (hasContractor && hasQuery) {
             page = inventoryItemRepository
                     .findByContractorIdAndDocumentNumberContainingIgnoreCase(
-                            contractorId, query, pageable);
-        }
-        else if (hasContractor) {
+                            contractorId, query, pageable
+                    );
+
+        } else if (hasContractor) {
             page = inventoryItemRepository
                     .findByContractorId(contractorId, pageable);
-        }
-        else if (hasQuery) {
+
+        } else if (hasQuery) {
             page = inventoryItemRepository
                     .findByDocumentNumberContainingIgnoreCase(query, pageable);
-        }
-        else {
+
+        } else {
             page = inventoryItemRepository.findAll(pageable);
         }
 
@@ -68,12 +75,24 @@ public class InventoryItemService {
     }
 
     @Transactional(readOnly = true)
-    public List<SelectListItemDto> findSimple(Long contractorId, String query) {
-        return inventoryItemRepository.findAllByContractor_TitleContainingIgnoreCase(query, Pageable.ofSize(20))
+    public List<SelectListItemDto> findSimple(
+            Long contractorId,
+            String query
+    ) {
+        return inventoryItemRepository
+                .findAllByContractor_TitleContainingIgnoreCase(
+                        query, Pageable.ofSize(20)
+                )
                 .map(inventoryItemEntityMapper::fromInventoryItem)
                 .toList();
     }
 
+    /**
+     * Пересчитывает статус ведомости в зависимости от статусов позиций:
+     * - NEW   — все позиции новые
+     * - PROCESSING — есть хотя бы одна новая, но не все
+     * - COMPLETED  — ни одна позиция не новая
+     */
     private void recalcStatus(InventoryItem inv) {
         boolean allNew = inv.getItems().stream()
                 .allMatch(i -> i.getStatus() == ItemStatus.NEW);
@@ -91,6 +110,7 @@ public class InventoryItemService {
 
     @Transactional
     public Long create(InventoryItemDto dto) {
+        // Маппинг DTO в сущность, установка начальных полей
         InventoryItem inv = inventoryItemMapper.fromDto(dto);
         inv.setType(dto.getType());
         inv.setStatus(InventoryItemStatus.NEW);
@@ -100,6 +120,8 @@ public class InventoryItemService {
             items = new ArrayList<>();
             inv.setItems(items);
         }
+
+        // Привязать каждую позицию к создаваемой ведомости
         items.forEach(item -> item.setInventoryItem(inv));
 
         recalcStatus(inv);
@@ -109,26 +131,36 @@ public class InventoryItemService {
 
     @Transactional
     public void update(Long id, InventoryItemDto dto) {
+        // Загрузка существующей ведомости
         InventoryItem inv = inventoryItemRepository.findById(id).orElseThrow();
+
+        // Обновление простых полей (кроме списка items)
         inventoryItemMapper.update(inv, dto);
+
+        // Слияние старых и новых позиций
         Map<Long, Item> existing = inv.getItems().stream()
                 .collect(Collectors.toMap(Item::getId, Function.identity()));
+
         List<Item> merged = new ArrayList<>();
         for (ItemDto dtoItem : dto.getItems()) {
             if (dtoItem.getId() != null && existing.containsKey(dtoItem.getId())) {
+                // Обновляем существующую позицию
                 Item item = existing.get(dtoItem.getId());
                 itemMapper.update(item, dtoItem);
                 merged.add(item);
             } else {
+                // Создаём новую позицию
                 Item item = itemMapper.fromDto(dtoItem);
                 item.setInventoryItem(inv);
                 merged.add(item);
             }
         }
+
+        // Заменяем старый список на объединённый
         inv.getItems().clear();
         inv.getItems().addAll(merged);
-        recalcStatus(inv);
 
+        recalcStatus(inv);
         inventoryItemRepository.save(inv);
     }
 
@@ -139,8 +171,8 @@ public class InventoryItemService {
 
     @Transactional(readOnly = true)
     public InventoryItemDto findById(Long id) {
-        final var inventoryItem = inventoryItemRepository.findById(id).orElseThrow();
-        return inventoryItemMapper.toDto(inventoryItem);
+        InventoryItem inv = inventoryItemRepository.findById(id).orElseThrow();
+        return inventoryItemMapper.toDto(inv);
     }
-
 }
+

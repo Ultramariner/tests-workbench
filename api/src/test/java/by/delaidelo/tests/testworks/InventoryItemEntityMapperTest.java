@@ -30,6 +30,7 @@ public class InventoryItemEntityMapperTest {
 
     @Test
     void fromInventoryItem_Null() {
+        // Должен вернуть null для входного null
         assertNull(mapper.fromInventoryItem(null));
     }
 
@@ -56,8 +57,12 @@ public class InventoryItemEntityMapperTest {
 
     @Test
     void toInventoryItem_NotFoundOrNull() {
+        // null DTO → null
         assertNull(mapper.toInventoryItem(null));
+
+        // не найден → null
         when(invRepo.findById(100L)).thenReturn(Optional.empty());
         assertNull(mapper.toInventoryItem(new SelectListItemDto(100L, "X")));
     }
 }
+

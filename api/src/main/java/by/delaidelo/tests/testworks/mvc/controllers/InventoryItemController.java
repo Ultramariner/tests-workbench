@@ -26,24 +26,32 @@ public class InventoryItemController {
     public Page<InventoryItemDto> find(
             @RequestParam(required = false) Long contractorId,
             @RequestParam(defaultValue = "") String query,
-            Pageable pageable) {
+            Pageable pageable
+    ) {
         return service.find(query, contractorId, pageable);
     }
 
     @GetMapping("/simple")
-    public List<SelectListItemDto> findSimple(@RequestParam Long contractorId,
-                                              @RequestParam(defaultValue = "") String query) {
+    public List<SelectListItemDto> findSimple(
+            @RequestParam Long contractorId,
+            @RequestParam(defaultValue = "") String query
+    ) {
         return service.findSimple(contractorId, query);
     }
 
     @PostMapping
-    public ResponseEntity<Long> create(@RequestBody @Valid InventoryItemDto dto) {
-        final var id = service.create(dto);
+    public ResponseEntity<Long> create(
+            @RequestBody @Valid InventoryItemDto dto
+    ) {
+        var id = service.create(dto);
         return ResponseEntity.ok(id);
     }
 
     @PutMapping("/{id:\\d+}")
-    public void update(@PathVariable Long id, @RequestBody InventoryItemDto dto) {
+    public void update(
+            @PathVariable Long id,
+            @RequestBody InventoryItemDto dto
+    ) {
         service.update(id, dto);
     }
 
@@ -57,4 +65,5 @@ public class InventoryItemController {
         return service.findById(id);
     }
 }
+
 

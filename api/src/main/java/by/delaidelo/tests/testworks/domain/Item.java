@@ -13,8 +13,14 @@ import java.math.BigDecimal;
 @Setter
 public class Item extends AbstractEntity {
 
+    /**
+     * Ссылка на родительскую ведомость
+     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "inventory_item_id", nullable = false)
+    @JoinColumn(
+            name = "inventory_item_id",
+            nullable = false
+    )
     private InventoryItem inventoryItem;
 
     @ManyToOne
@@ -34,6 +40,10 @@ public class Item extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     private ItemStatus status;
 
+    /**
+     * Операция на складе, связанная с данной позицией.
+     * One-to-one, каскадное удаление при удалении Item
+     */
     @OneToOne(
             mappedBy = "item",
             cascade = CascadeType.ALL,
@@ -43,3 +53,4 @@ public class Item extends AbstractEntity {
     )
     private WarehouseOperation warehouseOperation;
 }
+

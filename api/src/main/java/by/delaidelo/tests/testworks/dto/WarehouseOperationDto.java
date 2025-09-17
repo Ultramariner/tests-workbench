@@ -11,8 +11,8 @@ public class WarehouseOperationDto {
     public Long itemId;
     public Long warehouseId;
     public Long itemTypeId;
-    public String type;          // "INCOMING"/"OUTGOING"
-    public String ownerDocType;  // "WAREHOUSE_INCOMING_DOCUMENT"
+    public String type;
+    public String ownerDocType;
     public Long ownerDocId;
     public String ownerDocInfo;
     public LocalDate operationDate;
