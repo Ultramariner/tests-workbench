@@ -48,6 +48,11 @@ export class InventoryItemsComponent {
         });
     }
 
+    onFilterChange() {
+        this.first = 0;
+        this.loadData({ first: 0, rows: this.pageSize });
+    }
+
     edit(inventoryItemId?: number) {
         this.dialogService
             .open(InventoryItemEditorComponent, {

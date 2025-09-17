@@ -9,6 +9,16 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
 
     Page<InventoryItem> findAll(Pageable pageable);
 
+    Page<InventoryItem>
+    findByContractorId(Long contractorId, Pageable pageable);
+
+    Page<InventoryItem>
+    findByDocumentNumberContainingIgnoreCase(String documentNumber, Pageable pageable);
+
+    Page<InventoryItem>
+    findByContractorIdAndDocumentNumberContainingIgnoreCase(
+            Long contractorId, String documentNumber, Pageable pageable);
+
     Page<InventoryItem> findAllByContractor_TitleContainingIgnoreCase(String name,
                                                                      Pageable pageable);
 }

@@ -16,8 +16,9 @@
                         pInputText
                         [(ngModel)]="query"
                         placeholder="Поиск"
-                        (ngModelChange)="loadData({})"
-                        fluid/>
+                        (ngModelChange)="onFilterChange()"
+                        fluid
+                    />
                 </span>
                 <span class="grow">
                     <p-autocomplete
@@ -25,8 +26,8 @@
                         [(ngModel)]="contractor"
                         [suggestions]="contractors"
                         (completeMethod)="completeContractors($event)"
-                        (onSelect)="loadData({})"
-                        (onClear)="clearSelection()"
+                        (onSelect)="onFilterChange()"
+                        (onClear)="onFilterChange()"
                         placeholder="Выбирите контрагента"
                         optionLabel="title"
                         showClear="true"

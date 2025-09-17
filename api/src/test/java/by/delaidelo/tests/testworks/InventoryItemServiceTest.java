@@ -102,7 +102,7 @@ class InventoryItemServiceTest {
         when(inventoryItemRepository.findAll(PageRequest.of(0, 10))).thenReturn(page);
         InventoryItemDto out = new InventoryItemDto();
         when(inventoryItemMapper.toDto(entity)).thenReturn(out);
-        Page<InventoryItemDto> result = service.find(PageRequest.of(0, 10));
+        Page<InventoryItemDto> result = service.find("", null, PageRequest.of(0, 10));
         assertEquals(1, result.getTotalElements());
         assertSame(out, result.getContent().get(0));
     }

@@ -39,9 +39,32 @@ public class InventoryItemService {
     }
 
     @Transactional(readOnly = true)
-    public Page<InventoryItemDto> find(Pageable pageable) {
-        return inventoryItemRepository.findAll(pageable)
-                .map(inventoryItemMapper::toDto);
+    public Page<InventoryItemDto> find(
+            String query, Long contractorId, Pageable pageable) {
+
+        Page<InventoryItem> page;
+
+        boolean hasContractor = contractorId != null;
+        boolean hasQuery      = query != null && !query.isBlank();
+
+        if (hasContractor && hasQuery) {
+            page = inventoryItemRepository
+                    .findByContractorIdAndDocumentNumberContainingIgnoreCase(
+                            contractorId, query, pageable);
+        }
+        else if (hasContractor) {
+            page = inventoryItemRepository
+                    .findByContractorId(contractorId, pageable);
+        }
+        else if (hasQuery) {
+            page = inventoryItemRepository
+                    .findByDocumentNumberContainingIgnoreCase(query, pageable);
+        }
+        else {
+            page = inventoryItemRepository.findAll(pageable);
+        }
+
+        return page.map(inventoryItemMapper::toDto);
     }
 
     @Transactional(readOnly = true)

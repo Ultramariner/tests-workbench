@@ -24,9 +24,10 @@ public class InventoryItemController {
 
     @GetMapping
     public Page<InventoryItemDto> find(
-            @RequestParam(required = false) Long contractorId, @RequestParam(defaultValue = "") String query,
+            @RequestParam(required = false) Long contractorId,
+            @RequestParam(defaultValue = "") String query,
             Pageable pageable) {
-        return service.find(pageable);
+        return service.find(query, contractorId, pageable);
     }
 
     @GetMapping("/simple")
