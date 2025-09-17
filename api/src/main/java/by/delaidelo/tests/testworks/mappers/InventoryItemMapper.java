@@ -16,8 +16,7 @@ import org.mapstruct.MappingTarget;
                 WarehouseItemTypeEntityMapper.class,
                 ItemMapper.class
         })
-public interface InventoryItemMapper
-        extends MappableEntity<InventoryItem, InventoryItemDto> {
+public interface InventoryItemMapper {
 
     InventoryItemDto toDto(InventoryItem entity);
 

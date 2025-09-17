@@ -8,7 +8,7 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring",
         uses = WarehouseItemTypeEntityMapper.class)
-public interface ItemMapper extends MappableEntity<Item, ItemDto> {
+public interface ItemMapper {
 
     @Mapping(target = "operationId", source = "warehouseOperation.id")
     ItemDto toDto(Item entity);

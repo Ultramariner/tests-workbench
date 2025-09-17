@@ -29,4 +29,9 @@ public interface WarehouseOperationMapper {
     @Mapping(target = "price", source = "price")
     @Mapping(target = "totalSum", source = "totalSum")
     WarehouseOperation toEntity(WarehouseOperationDto dto);
+
+    @Mapping(target = "warehouseId", source = "warehouse.id")
+    @Mapping(target = "itemTypeId", source = "itemType.id")
+    WarehouseOperationDto toDto(WarehouseOperation entity);
+
 }
