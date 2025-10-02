@@ -22,7 +22,7 @@ public interface ItemMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "inventoryItem", ignore = true)
-    @Mapping(target = "warehouseOperation", ignore = true)
+//    @Mapping(target = "warehouseOperation", ignore = true)
     void update(@MappingTarget Item entity, ItemDto dto);
 }
 

@@ -112,7 +112,6 @@ public class InventoryItemService {
     public Long create(InventoryItemDto dto) {
         // Маппинг DTO в сущность, установка начальных полей
         InventoryItem inv = inventoryItemMapper.fromDto(dto);
-        inv.setType(dto.getType());
         inv.setStatus(InventoryItemStatus.NEW);
 
         List<Item> items = inv.getItems();

@@ -44,6 +44,7 @@ public class WarehouseOperationService {
         }
 
         opRes.save(operation);
+        operation.getItem().setWarehouseOperation(operation);
         return operation.getId();
     }
 
@@ -91,6 +92,7 @@ public class WarehouseOperationService {
                 );
 
         processor.rollback(operation);
+        operation.getItem().setWarehouseOperation(null);
         opRes.delete(operation);
     }
 }

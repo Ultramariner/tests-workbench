@@ -163,12 +163,6 @@ public class WarehouseOperation extends AbstractEntity {
      * Привязка к записи в таблице items:
      * один-к-одному, уникальный, только при создании
      */
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "item_id",
-            nullable = false,
-            unique = true,
-            updatable = false
-    )
+    @OneToOne(mappedBy = "warehouseOperation", fetch = FetchType.LAZY)
     private Item item;
 }

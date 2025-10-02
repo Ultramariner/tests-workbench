@@ -45,11 +45,16 @@ public class Item extends AbstractEntity {
      * One-to-one, каскадное удаление при удалении Item
      */
     @OneToOne(
-            mappedBy = "item",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
             fetch = FetchType.LAZY,
             optional = true
+    )
+    @JoinColumn(
+            name = "warehouse_operation_id",
+            unique = true,
+            updatable = true,
+            nullable = true
     )
     private WarehouseOperation warehouseOperation;
 }

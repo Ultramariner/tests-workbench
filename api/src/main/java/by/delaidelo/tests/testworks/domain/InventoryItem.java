@@ -21,6 +21,7 @@ public class InventoryItem extends AbstractEntity {
     @Column(length = 10)
     private String documentNumber;
 
+    //todo not null
     @ManyToOne
     @JoinColumn(name = "contractor_id")
     private Contractor contractor;
