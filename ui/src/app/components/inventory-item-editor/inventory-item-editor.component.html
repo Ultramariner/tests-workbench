@@ -140,6 +140,10 @@
                         label="Импорт из Excel"
                         icon="pi pi-upload"
                         (onClick)="fileInput.click()"
+                        [pTooltip]="excelTooltipHtml"
+                        [escape]="false"
+                        tooltipPosition="top"
+                        tooltipStyleClass="excel-tooltip"
                     ></p-button>
                     <input
                         #fileInput

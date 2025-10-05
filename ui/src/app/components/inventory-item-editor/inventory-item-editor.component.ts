@@ -29,6 +29,7 @@ import { forkJoin, Observable} from 'rxjs';
 import { map } from 'rxjs/operators';
 import {InventoryTransactionType, ItemStatus, WarehouseOperationType} from "@/models/enums";
 import {WarehouseOperationDto} from "../../../interfaces/warehouse-operation-dto";
+import {TooltipModule} from "primeng/tooltip";
 
 @Component({
     selector: 'app-inventory-item-editor',
@@ -44,7 +45,8 @@ import {WarehouseOperationDto} from "../../../interfaces/warehouse-operation-dto
         DatePicker,
         EditorModule,
         CommonModule,
-        DecimalPipe
+        DecimalPipe,
+        TooltipModule
     ]
 })
 export class InventoryItemEditorComponent implements OnInit {
@@ -58,8 +60,8 @@ export class InventoryItemEditorComponent implements OnInit {
     warehouses!: SelectListItemDto[];
     warehouseItemTypes: SelectListItemDto[] = [];
     transactionTypeOptions: { value: InventoryTransactionType; label: string }[] = [
-        { value: InventoryTransactionType.Incoming, label: 'Приходная' },
-        { value: InventoryTransactionType.Outgoing, label: 'Отгрузочная' }
+        { value: InventoryTransactionType.Incoming, label: 'Приходная' }
+        // { value: InventoryTransactionType.Outgoing, label: 'Отгрузочная' }
     ];
     // todo отдавать только id через hiddenInput?
 
@@ -83,6 +85,25 @@ export class InventoryItemEditorComponent implements OnInit {
             type:           [undefined, Validators.required]
         });
     }
+
+    excelTooltipHtml = `
+    <div>
+      <strong>Требуемый файл</strong><br>
+      Формат: <em>.xls / .xlsx</em><br>
+      Структура: <em>шапка + записи</em><br>
+      <strong>Колонки</strong>: Полное наименование, Количество, Цена за шт.
+      <hr style="margin:6px 0;">
+      <table>
+        <thead>
+          <tr><th>Полное наименование</th><th>Количество</th><th>Цена за шт.</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Товар А</td><td style="text-align:right">10</td><td style="text-align:right">12.50</td></tr>
+          <tr><td>Товар Б</td><td style="text-align:right">5</td><td style="text-align:right">99.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    `;
 
     ngOnInit() {
         const id = this.config.data.inventoryItemId;
@@ -144,6 +165,7 @@ export class InventoryItemEditorComponent implements OnInit {
     /**
      * Подтверждение строки: создание операции на складе
      */
+    //todo выполнять process вместо создания
     confirmRow(index: number) {
         const row       = this.items.at(index);
         const itemType  = row.get('itemType')!.value;
@@ -182,6 +204,7 @@ export class InventoryItemEditorComponent implements OnInit {
     /**
      * Отмена операции: rollback или просто пометка Cancelled
      */
+    //todo выполнять rollback вместо удаления
     cancelRow(index: number) {
         const row  = this.items.at(index);
         const opId = row.get('operationId')!.value;
@@ -290,6 +313,7 @@ export class InventoryItemEditorComponent implements OnInit {
         return this.formGroup.get('type') as FormControl;
     }
 
+    //todo создавать и складские операции
     save() {
         const payload = this.formGroup.getRawValue() as InventoryItem;
         if (this.inventoryItemId) {

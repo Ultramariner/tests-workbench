@@ -53,6 +53,7 @@ public class InventoryItemService {
         boolean hasContractor = contractorId != null;
         boolean hasQuery      = query != null && !query.isBlank();
 
+        //todo убрать else if
         if (hasContractor && hasQuery) {
             page = inventoryItemRepository
                     .findByContractorIdAndDocumentNumberContainingIgnoreCase(
@@ -141,6 +142,7 @@ public class InventoryItemService {
                 .collect(Collectors.toMap(Item::getId, Function.identity()));
 
         List<Item> merged = new ArrayList<>();
+        //todo перенести в маппер
         for (ItemDto dtoItem : dto.getItems()) {
             if (dtoItem.getId() != null && existing.containsKey(dtoItem.getId())) {
                 // Обновляем существующую позицию
